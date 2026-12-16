@@ -26,18 +26,24 @@ echo  ============================================================
 echo.
 echo  Le service doit utiliser LA MEME base MongoDB que votre site.
 echo  Site sur Vercel : Vercel ^> votre projet ^> Settings ^> Environment Variables
-echo  copiez la valeur de MONGODB_URI (elle commence par mongodb+srv://).
+echo  copiez la valeur de MONGODB_URI (elle commence par mongodb+srv://), sans guillemets.
 echo.
 echo  Laissez vide et appuyez sur Entree pour utiliser la base locale (.env.local).
 echo.
 set "URI="
 set /p "URI=MONGODB_URI : "
+if not defined URI goto run
+set "URI=!URI:"=!"
+set "URI=!URI: =!"
 if "!URI!"=="" goto run
 set "DBN="
 set /p "DBN=MONGODB_DB (Entree = luma, comme sur Vercel par defaut) : "
+if not defined DBN set "DBN=luma"
+set "DBN=!DBN:"=!"
+set "DBN=!DBN: =!"
 if "!DBN!"=="" set "DBN=luma"
-> whatsapp\.env.whatsapp echo MONGODB_URI="!URI!"
->> whatsapp\.env.whatsapp echo MONGODB_DB="!DBN!"
+> whatsapp\.env.whatsapp echo MONGODB_URI=!URI!
+>> whatsapp\.env.whatsapp echo MONGODB_DB=!DBN!
 echo  Enregistre dans website\whatsapp\.env.whatsapp (supprimez ce fichier pour changer de base).
 
 :run

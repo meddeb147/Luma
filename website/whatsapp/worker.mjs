@@ -18,7 +18,14 @@ import { WA_STATE_ID, REPLY_WINDOW_MS, jidFor, phoneFromJid, parseReply, ackText
 let quitClient = null;
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // whatsapp/.env.whatsapp (written by LANCER-WHATSAPP.bat) wins: it points at the same database as the live site.
-for (const f of ['whatsapp/.env.whatsapp', '.env.local', '.env']) { const p = path.join(ROOT, f); if (fs.existsSync(p)) try { process.loadEnvFile(p); } catch {} }
+// Read by hand so pasted quotes or spaces around the value don't break it.
+const own = path.join(ROOT, 'whatsapp', '.env.whatsapp');
+if (fs.existsSync(own)) for (const line of fs.readFileSync(own, 'utf8').split(/\r?\n/)) {
+  const m = line.match(/^\s*([A-Z_][A-Z0-9_]*)\s*=(.*)$/);
+  const v = m && m[2].trim().replace(/^["'\s]+|["'\s]+$/g, '');
+  if (v) process.env[m[1]] = v;
+}
+for (const f of ['.env.local', '.env']) { const p = path.join(ROOT, f); if (fs.existsSync(p)) try { process.loadEnvFile(p); } catch {} }
 
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), '[wa]', ...a);
 const logger = pino({ level: process.env.WA_LOG_LEVEL || 'silent' });
@@ -30,7 +37,7 @@ const client = process.env.WA_TEST_FAKEDB ? { close: async () => {} } : null;
 let db;
 if (client) db = (await import('../tests/fakedb.mjs')).installFakeDb();
 else {
-  if (!process.env.MONGODB_URI) { console.error('MONGODB_URI missing (.env.local)'); process.exit(1); }
+  if (!process.env.MONGODB_URI) { console.error('MONGODB_URI missing: run LANCER-WHATSAPP.bat (or delete whatsapp/.env.whatsapp and paste the address again)'); process.exit(1); }
   const real = await new MongoClient(process.env.MONGODB_URI).connect();
   db = real.db(process.env.MONGODB_DB || 'luma');
   try { const u = new URL(process.env.MONGODB_URI); log(`database: ${u.host} / ${db.databaseName}`); } catch {}
