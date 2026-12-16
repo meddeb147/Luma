@@ -20,7 +20,7 @@ const ar = localFont({ variable: '--f-ar', display: 'swap', preload: false, src:
 const arSerif = localFont({ variable: '--f-ar-serif', display: 'swap', preload: false, src: [
   { path: '../fonts/amiri-arabic-400-normal.woff2', weight: '400' }, { path: '../fonts/amiri-arabic-700-normal.woff2', weight: '700' }] });
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'https://luma.tn';
+import { SITE } from '@/lib/site';
 export const generateStaticParams = () => LANGS.map((lang) => ({ lang }));
 export const dynamicParams = false;
 

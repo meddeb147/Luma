@@ -16,7 +16,7 @@ export function phoneFromJid(jid) {
   return null;
 }
 
-export const newToken = () => crypto.randomBytes(18).toString('base64url');
+export const newToken = () => crypto.randomBytes(16).toString('hex'); // hex: WhatsApp never cuts it off in links
 export const hashToken = (t) => crypto.createHash('sha256').update(String(t || '')).digest('hex');
 
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064B-\u0655\u0670\u0640]/g, '')

@@ -1,6 +1,7 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 export default function Login() {
+  useEffect(() => { fetch('/api/admin/orders?limit=1').then((r) => { if (r.ok) location.href = '/admin'; }); }, []);
   const [pw, setPw] = useState(''); const [err, setErr] = useState('');
   async function go(e) {
     e.preventDefault(); setErr('');

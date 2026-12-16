@@ -25,3 +25,7 @@
 .adm .qrbox{display:flex;gap:24px;align-items:center;flex-wrap:wrap}.adm .qrbox img{border:1px solid #E4D8CD;border-radius:12px;background:#fff}
 .adm .qrbox ol{margin:0;padding-inline-start:20px;display:grid;gap:8px;max-width:380px}
 .adm code{background:#f1e8df;padding:1px 6px;border-radius:6px}
+.adm .testbar{background:#b42318;color:#fff;padding:8px 20px;font-size:13px;font-weight:600}
+.adm .live{font:600 12px system-ui;color:#16a34a;vertical-align:middle;margin-left:8px}.adm .live.off{color:#b42318}
+.adm .card.fresh{border:2px solid #b42318;box-shadow:0 0 0 4px #b4231822;animation:pop .5s}
+@keyframes pop{from{transform:scale(.98);opacity:.4}to{transform:none;opacity:1}}

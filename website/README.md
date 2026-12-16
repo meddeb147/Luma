@@ -21,8 +21,16 @@ npm test                       # unit + API tests (no database needed)
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Optional: new order / message alerts on Telegram |
 | `NEXT_PUBLIC_SITE_URL` | Public URL, for SEO (sitemap, Open Graph) |
 
-## Deploy (Vercel)
-Import the `website` folder as a project, add the variables above, deploy. Then open `/admin`, fill **Réglages** (prices, delivery, COD) and switch orders on.
+## Deploy on Vercel + MongoDB (about 10 minutes)
+1. **Vercel**: vercel.com → *Add New… → Project* → import the GitHub repo **meddeb147/Luma**.
+   - **Root Directory: `website`** (important), Framework: Next.js (auto).
+2. **MongoDB** (pick one):
+   - easiest: in the Vercel project → *Storage* (or *Marketplace*) → **MongoDB Atlas** → create a free cluster → it adds `MONGODB_URI` to the project by itself;
+   - or mongodb.com/atlas → free M0 cluster → *Database Access*: create a user → *Network Access*: allow `0.0.0.0/0` (Vercel has no fixed IP) → *Connect → Drivers*: copy the `mongodb+srv://…` string → Vercel → Settings → Environment Variables → `MONGODB_URI`.
+3. Optional variables: `MONGODB_DB` (default `luma`), `NEXT_PUBLIC_SITE_URL` (your domain, once you have one).
+   **Leave `ADMIN_PASSWORD` empty while testing** → `/admin` opens without password (red banner). Add `ADMIN_PASSWORD` + `ADMIN_SECRET` before real customers, then *Redeploy*.
+4. Deploy. Open `https://<project>.vercel.app/admin` → **Réglages**: prices, delivery fee, tick *Paiement à la livraison* and *Ouvrir les commandes* → Enregistrer.
+5. Test: open the shop on your phone, order → the order appears in `/admin` within 3 s (sound + "NOUVEAU") → **📲 Confirmer via WhatsApp** → WhatsApp opens with the message → send it to yourself / a test number → tap the confirm link → the order turns **Confirmée** in the admin.
 
 ## WhatsApp order confirmation (/admin → WhatsApp)
 1. On a machine that **stays on** (small VPS, Railway/Render "worker", or your own PC), in this folder with the same `.env.local`:
@@ -32,6 +40,7 @@ Import the `website` folder as a project, add the variables above, deploy. Then 
    ```
    Vercel cannot run it (it needs a permanent connection). The worker and the website only talk through MongoDB, so the site can stay on Vercel.
 2. `/admin` → **WhatsApp** → **Connecter WhatsApp** → scan the QR code from the shop phone (WhatsApp → Appareils connectés → Connecter un appareil). The session is saved in MongoDB, so restarts reconnect automatically.
+   Without the worker (Vercel only) the button **📲 Confirmer via WhatsApp** opens your own WhatsApp with the message ready: you press Send; link answers are still automatic, 1/0 replies you read yourself and click ✓ Confirmée / ✕ Annulée.
 3. `/admin` → **Commandes** → **📲 Envoyer confirmation WhatsApp** on a "Nouvelle" order. The customer gets the order summary and can:
    - reply **1** / « Confirmer » / « نعم » / « تأكيد » → order becomes **Confirmée**
    - reply **0** / « Annuler » / « لا » / « إلغاء » → order becomes **Annulée**

@@ -36,7 +36,12 @@ export function checkPassword(pw) {
 
 export const cookieOptions = { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', maxAge: MAX_AGE };
 
+// TEST MODE: while ADMIN_PASSWORD is not set, /admin is open to anyone (a red banner says so).
+// Set ADMIN_PASSWORD (+ ADMIN_SECRET) before real customers use the shop.
+export const adminOpen = () => !process.env.ADMIN_PASSWORD;
+
 export async function isAdmin() {
+  if (adminOpen()) return true;
   const jar = await cookies();
   return verifyToken(jar.get(COOKIE)?.value);
 }
