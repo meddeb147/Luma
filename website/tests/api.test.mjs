@@ -9,6 +9,7 @@ const customer = { name: 'Amel Ben Ali', phone: '+216 22 123 456', governorate: 
 before(async () => {
   db = installFakeDb();
   delete process.env.TELEGRAM_BOT_TOKEN;
+  process.env.ADMIN_PASSWORD = 'test-pw'; // real shop mode: no automatic test prices
   ({ POST: order } = await import('../app/api/order/route.js'));
   ({ POST: contact } = await import('../app/api/contact/route.js'));
 });

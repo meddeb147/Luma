@@ -3,6 +3,7 @@ import { getDb } from './db';
 // Everything here is set by the owner in /admin → Réglages. Defaults are deliberately EMPTY:
 // no price, no delivery fee and no payment method is shown until the owner confirms it.
 export const DEFAULT_SETTINGS = {
+  testPrices: false,          // true = random fictitious prices (test mode)
   ordersOpen: false,          // checkout accepts orders only when true AND prices/delivery/payment are set
   prices: { underarm: 0, intimate: 0 },      // DT; 0 = price not confirmed yet
   available: { underarm: true, intimate: true },
@@ -23,6 +24,7 @@ const strip = (v, max) => String(v ?? '').replace(/[\u0000-\u0009\u000B-\u001F\u
 
 export function sanitizeSettings(input) {
   const out = {};
+  if (input.testPrices !== undefined) out.testPrices = Boolean(input.testPrices);
   if (input.ordersOpen !== undefined) out.ordersOpen = Boolean(input.ordersOpen);
   if (input.cod !== undefined) out.cod = Boolean(input.cod);
   for (const k of NUM) {
@@ -67,11 +69,27 @@ const merge = (base, over) => {
   return r;
 };
 
+// TEST MODE (no ADMIN_PASSWORD): the first time the shop runs on an empty database it opens itself
+// with RANDOM test prices so orders can be tested at once. A banner says the prices are fictitious.
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+export const randomTestSettings = () => ({
+  testPrices: true, ordersOpen: true, cod: true,
+  prices: { underarm: rnd(29, 49), intimate: rnd(35, 59) },
+  deliveryFee: rnd(6, 9),
+  deliveryText: { fr: '[TEST] Livraison fictive — prix de test', ar: '[تجربة] توصيل تجريبي — أسعار تجريبية' },
+  announcement: { fr: 'Site en test — les prix sont fictifs, aucune commande ne sera livrée.', ar: 'الموقع في مرحلة التجربة — الأسعار تجريبية ولن يتمّ توصيل أيّ طلب.' },
+});
+
 export async function getSettings() {
   if (!process.env.MONGODB_URI) return { ...DEFAULT_SETTINGS, _db: false };
   try {
     const db = await getDb();
-    const doc = await db.collection('settings').findOne({ _id: 'site' });
+    let doc = await db.collection('settings').findOne({ _id: 'site' });
+    if (!doc && !process.env.ADMIN_PASSWORD) {
+      doc = { ...merge(DEFAULT_SETTINGS, randomTestSettings()), updatedAt: new Date() };
+      await db.collection('settings').updateOne({ _id: 'site' }, { $setOnInsert: doc }, { upsert: true });
+      doc = (await db.collection('settings').findOne({ _id: 'site' })) || doc;
+    }
     const { _id, updatedAt, ...rest } = doc || {};
     return { ...merge(DEFAULT_SETTINGS, rest), _db: true };
   } catch (e) {

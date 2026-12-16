@@ -59,3 +59,13 @@ test('French and Arabic dictionaries have the same keys', () => {
   const keys = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' && !Array.isArray(v) ? keys(v, p + k + '.') : [p + k]));
   assert.deepEqual(keys(DICT.ar).sort(), keys(DICT.fr).sort());
 });
+
+test('test mode: random prices are within range and open the shop', async () => {
+  const { randomTestSettings } = await import('../lib/settings.js');
+  for (let i = 0; i < 50; i++) {
+    const r = randomTestSettings();
+    assert.ok(r.prices.underarm >= 29 && r.prices.underarm <= 49 && r.prices.intimate >= 35 && r.prices.intimate <= 59 && r.deliveryFee >= 6 && r.deliveryFee <= 9);
+    assert.deepEqual(checkoutBlockers({ ...DEFAULT_SETTINGS, ...r, _db: true }), []);
+    assert.equal(r.testPrices, true);
+  }
+});

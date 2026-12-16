@@ -158,6 +158,12 @@ function Settings() {
   return (<form onSubmit={save}>
     <h2>Réglages de la boutique</h2>
     {blockers.length ? <div className="warn"><b>La boutique n’accepte pas encore de commandes :</b><ul style={{ margin: '6px 0 0' }}>{blockers.map((b) => <li key={b}>{WHY[b]}</li>)}</ul></div> : <div className="ok">✓ La boutique accepte les commandes.</div>}
+    <div className="card" style={{ background: s.testPrices ? '#fff4e5' : undefined }}><h3>Prix de test</h3>
+      <p className="muted" style={{ marginTop: 0 }}>{s.testPrices ? 'Les prix actuels sont des prix de TEST tirés au hasard (un bandeau l’indique sur le site). Remplacez-les par vos vrais prix et décochez la case avant de vendre.' : 'Pour tester les commandes sans vrais prix, tirez des prix au hasard.'}</p>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+        <button type="button" onClick={() => { const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1)); setS({ ...s, testPrices: true, ordersOpen: true, cod: true, prices: { underarm: r(29, 49), intimate: r(35, 59) }, deliveryFee: r(6, 9) }); setMsg('Nouveaux prix tirés — cliquez « Enregistrer »'); }}>🎲 Prix de test aléatoires</button>
+        <label className="chk"><input type="checkbox" checked={!!s.testPrices} onChange={(e) => set('testPrices', e.target.checked)} />Prix de test (fictifs)</label>
+      </div></div>
     <div className="card"><h3>Commandes & prix (DT)</h3><div className="grid">
       <label className="chk"><input type="checkbox" checked={s.ordersOpen} onChange={(e) => set('ordersOpen', e.target.checked)} />Ouvrir les commandes</label>
       <label>Prix Underarm Cream (0 = non confirmé)<input type="number" min="0" step="0.1" value={s.prices.underarm} onChange={(e) => sub('prices', 'underarm', e.target.value)} /></label>
