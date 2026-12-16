@@ -15,8 +15,10 @@ export default async function HowTo({ params }) {
       {PRODUCTS.map((p, i) => (
         <section key={p.id} className={`section ${i ? 'band lav' : 'band blush'}`} id={p.id}>
           <div className={`wrap split ${i ? 'rev' : ''}`}>
-            <div className="img" style={{ aspectRatio: '1/1' }}><Image src={p.images[1].src} alt={p.images[1].alt[lang]} width={900} height={900} sizes="(min-width:860px) 50vw, 100vw" /></div>
-            <div className={`acc-${p.accent}`} style={{ display: 'grid', gap: 14 }}>
+            <div className={`img ${i ? '' : 'arch'}`} data-reveal>{i
+              ? <Image src="/products/intimate-open-cream.webp" alt={p.images[1].alt[lang]} width={1000} height={667} sizes="(min-width:860px) 45vw, 100vw" />
+              : <Image src="/images/lifestyle-arm-raised-2.webp" alt={lang === 'ar' ? 'امرأة مبتسمة ومرتاحة' : 'Femme souriante et détendue'} width={1000} height={1189} sizes="(min-width:860px) 45vw, 100vw" />}</div>
+            <div className={`acc-${p.accent}`} style={{ display: 'grid', gap: 14 }} data-reveal data-d="1">
               <span className="chip">{p.useArea[lang]}</span>
               <h2 style={{ margin: 0 }}>{p.name[lang]}</h2>
               {p.id === 'intimate' && <div className="alert lav"><Icon name="alert" /><span>{d.product.extBanner}</span></div>}

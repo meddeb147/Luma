@@ -32,7 +32,7 @@ export async function generateMetadata({ params }) {
     title: { default: d.home.title, template: '%s · LUMA' },
     description: d.home.lead,
     alternates: { languages: { fr: '/fr', ar: '/ar' } },
-    openGraph: { type: 'website', siteName: 'LUMA', locale: lang === 'ar' ? 'ar_TN' : 'fr_TN', images: [{ url: '/img/og.jpg', width: 1200, height: 630 }] },
+    openGraph: { type: 'website', siteName: 'LUMA', locale: lang === 'ar' ? 'ar_TN' : 'fr_TN', images: [{ url: '/images/og.jpg', width: 1200, height: 630 }] },
     twitter: { card: 'summary_large_image' },
     icons: { icon: '/icon.svg' },
   };

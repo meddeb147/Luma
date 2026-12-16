@@ -115,15 +115,9 @@ export function sprig(x, y, len, rot, o = {}) {
 // LUMA emblem: a rising sun cradled by petals — "luma" = light.
 // drawn in a 100×100 box, centred at (50,50)
 export function emblem(color = C.plum, sw = 3.2) {
-  // half sun on the horizon, five slender petal-rays fanning out from it
-  const cx = 50, cy = 72, R = 13;
-  const petals = [-64, -32, 0, 32, 64].map((a, i) => {
-    const L = i === 2 ? 34 : i === 1 || i === 3 ? 29 : 22;
-    const rad = ((a - 90) * Math.PI) / 180;
-    const x = cx + Math.cos(rad) * (R + 4.5), y = cy + Math.sin(rad) * (R + 4.5);
-    return `<path d="${petalD(L, L * 0.2, 0.8)}" transform="translate(${f(x)} ${f(y)}) rotate(${a})" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linejoin="round"/>`;
-  }).join('');
-  return `<g>${petals}<path d="M${cx - R} ${cy} A${R} ${R} 0 0 1 ${cx + R} ${cy}" fill="none" stroke="${color}" stroke-width="${sw}"/><path d="M14 ${cy} H86" stroke="${color}" stroke-width="${sw}" stroke-linecap="round"/><circle cx="${cx}" cy="${cy - 5}" r="3" fill="${color}"/></g>`;
+  // three-leaf lotus, as in the owner's reference boards: a tall centre leaf and two leaves opening outwards
+  const leaf = (d) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  return `<g>${leaf('M50 14 C63 28 64 50 50 70 C36 50 37 28 50 14 Z')}${leaf('M45.5 70 C30 70 15 58 11 38 C27 39 40 50 45.5 70 Z')}${leaf('M54.5 70 C70 70 85 58 89 38 C73 39 60 50 54.5 70 Z')}<path d="M50 30 V58" stroke="${color}" stroke-width="${sw * 0.55}" stroke-linecap="round" opacity=".55"/></g>`;
 }
 
 // Pattern of branches/flowers in a w×h tile, wrapping horizontally (seamless tube wrap)

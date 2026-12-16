@@ -5,7 +5,7 @@ import { BRAND, textPath, write, shot, closeBrowser } from './render.mjs';
 const OUT = path.join(BRAND, '01_logo');
 
 export function wordmark(color, x, y, size) {
-  const t = textPath('LUMA', 'serif500', size, x, y, { tracking: 0.16 });
+  const t = textPath('LUMA', 'serif600', size, x, y, { tracking: 0.07 });
   return { svg: `<path d="${t.d}" fill="${color}"/>`, width: t.width };
 }
 export function tagline(color, x, y, size) {
@@ -56,7 +56,7 @@ if (process.argv[1].endsWith('01_logo.mjs')) {
    ${cell(logos.horizontal(C.plum), C.blush, 'Horizontal · on blush')}
    ${cell(logos.horizontal(C.plum), C.lavender, 'Horizontal · on lavender')}
    ${cell(logos.wordmark(C.plum), '#fff', 'Wordmark only')}
-   ${cell(logos.icon(C.plum), C.cream, 'Emblem · rising sun &amp; petals')}
+   ${cell(logos.icon(C.plum), C.cream, 'Emblem · lotus')}
   </div>`, `body{background:#efe7de;font-family:Manrope;padding:50px}h1{font:500 52px 'Cormorant Garamond';color:${C.plum};margin-bottom:30px}
   .g{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.c{height:520px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px}
   .l{width:78%;height:360px;display:flex;align-items:center;justify-content:center}.l svg{max-width:100%;max-height:100%}span{font-size:20px;letter-spacing:.04em}`);

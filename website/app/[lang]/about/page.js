@@ -10,11 +10,11 @@ export default async function About({ params }) {
     <>
       <div className="page-head"><div className="wrap"><h1>{a.title}</h1><p className="lead">{a.lead}</p></div></div>
       <section className="section"><div className="wrap split">
-        <div className="img"><Image src="/img/duo-closed.webp" alt={lang === 'ar' ? 'أنبوبا LUMA مغلقان جنبًا إلى جنب' : 'Les deux tubes LUMA fermés, côte à côte'} width={1000} height={1250} sizes="(min-width:860px) 50vw, 100vw" /></div>
-        <div className="prose">{a.body.map((x) => <p key={x}>{x}</p>)}</div>
+        <div className="img arch" data-reveal><Image src="/images/lifestyle-portrait.webp" alt={lang === 'ar' ? 'امرأة مسترخية ومبتسمة' : 'Femme détendue et souriante'} width={900} height={1598} sizes="(min-width:860px) 45vw, 100vw" style={{ objectPosition: '50% 20%' }} /></div>
+        <div className="prose" data-reveal data-d="1"><p className="eyebrow">LUMA</p>{a.body.map((x) => <p key={x}>{x}</p>)}</div>
       </div></section>
       <section className="section band"><div className="wrap split rev">
-        <div className="img"><Image src="/img/paperboard.webp" alt={lang === 'ar' ? 'صورة مفاهيمية: حافة أنبوب كرتوني' : 'Visuel de concept : bord d’un tube en carton'} width={800} height={1000} sizes="(min-width:860px) 50vw, 100vw" /></div>
+        <div className="img" data-reveal><Image src="/images/hero-mobile.webp" alt={lang === 'ar' ? 'أنبوبا LUMA الكرتونيان، الوردي والبنفسجي' : 'Les deux tubes LUMA en carton, rose et lavande'} width={1200} height={985} sizes="(min-width:860px) 45vw, 100vw" /></div>
         <div className="prose"><h2>{a.devTitle}</h2><p>{a.dev}</p><h2>{a.packTitle}</h2><p>{a.pack}</p></div>
       </div></section>
     </>

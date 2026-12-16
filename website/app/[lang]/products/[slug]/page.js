@@ -38,7 +38,7 @@ export default async function ProductPage({ params }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <div className="wrap pp">
+      <div className={`wrap pp acc-${p.accent}`}>
         <div><Gallery images={p.images} lang={lang} /><p className="note" style={{ marginTop: 10 }}><Icon name="info" />{d.conceptNote}</p></div>
         <div className={`acc-${p.accent}`} style={{ display: 'grid', gap: 18 }}>
           <nav className="small muted" aria-label="breadcrumb"><Link href={`/${lang}/shop`}>{d.nav.shop}</Link> / {p.name[lang]}</nav>

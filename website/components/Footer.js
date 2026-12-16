@@ -29,6 +29,7 @@ export default function Footer({ lang, d, s }) {
             {['shipping', 'returns', 'privacy', 'terms'].map((k) => <li key={k}><Link href={L(`/policies/${k}`)}>{d.policies[k]}</Link></li>)}
           </ul></div>
         </div>
+        <div className="big" aria-hidden="true">LUMA</div>
         <div className="base"><span>© {new Date().getFullYear()} LUMA. {d.footer.rights}</span><span>{d.footer.note}</span></div>
       </div>
     </footer>

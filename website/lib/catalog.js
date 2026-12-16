@@ -23,10 +23,11 @@ export const PRODUCTS = [
       ar: 'كريم مزيل للرائحة صُمّم لروتين العناية بالإبطين، في أنبوب كرتوني بآلية دفع وملمس مطفي. اكتشفي التركيبة والمكوّنات وطريقة الاستعمال قبل الاستخدام.',
     },
     images: [
-      { src: '/img/underarm-packshot.webp', alt: { fr: 'Tube LUMA Underarm Cream rose poudré, fermé, sur fond rose', ar: 'أنبوب LUMA Underarm Cream باللون الوردي، مغلق، على خلفية وردية' } },
-      { src: '/img/underarm-open.webp', alt: { fr: 'Tube Underarm Cream ouvert, capuchon posé à côté', ar: 'أنبوب Underarm Cream مفتوح والغطاء بجانبه' } },
-      { src: '/img/underarm-topdown.webp', alt: { fr: 'Vue de dessus : la crème épaisse dans le tube', ar: 'منظر علوي: الكريم الكثيف داخل الأنبوب' } },
-      { src: '/img/underarm-back.webp', alt: { fr: 'Dos du tube : panneau d’informations', ar: 'ظهر الأنبوب: لوحة المعلومات' } },
+      { src: '/products/underarm-packshot.webp', w: 1100, h: 1696, alt: { fr: 'Tube LUMA Underarm Cream en carton rose, ouvert, capuchon rose posé contre le tube, fleurs roses', ar: 'أنبوب LUMA Underarm Cream الكرتوني الوردي مفتوحًا، والغطاء الوردي بجانبه، مع زهور وردية' } },
+      { src: '/products/underarm-open-cream.webp', w: 1000, h: 667, alt: { fr: 'Tube ouvert : la crème épaisse affleure en haut du tube', ar: 'الأنبوب مفتوح: الكريم الكثيف يظهر في أعلاه' } },
+      { src: '/products/underarm-label-closeup.webp', w: 900, h: 1117, alt: { fr: 'Gros plan sur le tube en papier imprimé de fleurs roses', ar: 'لقطة قريبة للأنبوب الورقي المطبوع بزهور وردية' } },
+      { src: '/images/lifestyle-arm-raised.webp', w: 900, h: 926, alt: { fr: 'Femme détendue, bras levé', ar: 'امرأة مسترخية ترفع ذراعها' } },
+      { src: '/products/caps-pink.webp', w: 800, h: 862, alt: { fr: 'Le capuchon rose amovible', ar: 'الغطاء الوردي القابل للنزع' } },
     ],
     facts: {
       inci: TBD,
@@ -61,10 +62,11 @@ export const PRODUCTS = [
       ar: 'كريم صُمّم لروتين عناية حميمة خارجية لطيف وكتوم، في أنبوب كرتوني بلون الخزامى بآلية دفع. تحقّقي من مناطق الاستعمال المعتمدة وقائمة المكوّنات الكاملة والاحتياطات قبل الاستخدام.',
     },
     images: [
-      { src: '/img/intimate-packshot.webp', alt: { fr: 'Tube LUMA Intimate Freshness Cream lavande, fermé, sur fond lavande', ar: 'أنبوب LUMA Intimate Freshness Cream بلون الخزامى، مغلق، على خلفية بنفسجية' } },
-      { src: '/img/intimate-open.webp', alt: { fr: 'Tube Intimate Freshness Cream ouvert, capuchon posé à côté', ar: 'أنبوب Intimate Freshness Cream مفتوح والغطاء بجانبه' } },
-      { src: '/img/intimate-topdown.webp', alt: { fr: 'Vue de dessus : la crème épaisse dans le tube lavande', ar: 'منظر علوي: الكريم الكثيف داخل الأنبوب البنفسجي' } },
-      { src: '/img/intimate-back.webp', alt: { fr: 'Dos du tube : précautions et usage externe', ar: 'ظهر الأنبوب: الاحتياطات والاستعمال الخارجي' } },
+      { src: '/products/intimate-packshot.webp', w: 1100, h: 1515, alt: { fr: 'Tube LUMA Intimate Freshness Cream en carton lavande, ouvert, capuchon lavande, brins de lavande', ar: 'أنبوب LUMA Intimate Freshness Cream الكرتوني البنفسجي مفتوحًا، والغطاء البنفسجي، مع أغصان الخزامى' } },
+      { src: '/products/intimate-open-cream.webp', w: 1000, h: 667, alt: { fr: 'Tube ouvert : la crème épaisse affleure en haut du tube', ar: 'الأنبوب مفتوح: الكريم الكثيف يظهر في أعلاه' } },
+      { src: '/products/intimate-label-closeup.webp', w: 900, h: 1140, alt: { fr: 'Gros plan sur le tube en papier imprimé de fleurs lavande', ar: 'لقطة قريبة للأنبوب الورقي المطبوع بزهور الخزامى' } },
+      { src: '/products/caps-lavender.webp', w: 800, h: 967, alt: { fr: 'Le capuchon lavande amovible', ar: 'الغطاء البنفسجي القابل للنزع' } },
+      { src: '/images/botanical-lavender.webp', w: 700, h: 1005, alt: { fr: 'Brins de lavande', ar: 'أغصان الخزامى' } },
     ],
     facts: { inci: TBD, net: TBD, directions: TBD, warnings: TBD, pao: TBD, storage: TBD, manufacturer: TBD, origin: TBD },
     baseWarnings: {
