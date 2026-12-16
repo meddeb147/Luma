@@ -1,0 +1,43 @@
+You are my senior brand designer, packaging designer, art director and full-stack web developer. First inspect my existing website/project repository and report the framework, routes, assets and integrations. Preserve the existing stack and working features unless there is a strong reason to change them.
+
+Build the complete LUMA brand identity and e-commerce website using the attached PDF and reference images as the source of truth.
+
+BRAND
+Name: LUMA
+Tagline: Your comfort, naturally.
+Market: Tunisia.
+Positioning: premium, feminine, botanical-inspired personal care.
+Palette: cream #F6EFE7, blush #E9B9C5, lavender #B9A4D2, sage #A9B59A, plum #594B51.
+Typography: elegant serif for wordmark/headings; clean sans-serif for UI/body.
+Mood: soft, refined, modern, discreet, warm and luxurious.
+
+EXACT PACKAGING — DO NOT CHANGE THIS
+Use the same material and basic format as the supplied packaging reference: a compact cylindrical CARDBOARD / PAPERBOARD PUSH-UP DEODORANT TUBE, with removable cap and push-up base. The tube has printed botanical artwork and a tactile matte paper finish. The product inside is a thick, shape-holding cream/balm consistency. Do NOT use plastic squeeze tubes, jars, glass pots, metal tins or ordinary plastic twist-up deodorant sticks. Include a suitable product-contact inner barrier/liner compatible with the formula. Flag packaging feasibility with supplier/lab if the formula is too fluid; do not change the packaging format without my approval.
+
+TWO PRODUCTS ONLY
+1. LUMA Underarm Cream — for underarms / armpits (ضبابط); dusty blush-pink paperboard tube and pink botanical artwork.
+2. LUMA Intimate Freshness Cream — for approved EXTERNAL intimate-area skin only; lavender paperboard tube and lavender botanical artwork.
+The two products must have separate names, pages, photos, use instructions and warnings.
+
+ASSETS TO CREATE
+Create an original logo suite, botanical illustration set, icon set, color and typography guide, product label layouts, front/side/back packaging mockups, hero product photography, individual product packshots, cream texture images, packaging close-ups, website banners, product page imagery, Instagram profile concept, 9-post Instagram grid, story templates, highlight covers and social post templates. Use the supplied generated boards for direction, but improve layout quality and correct any inaccurate text. Deliver organized editable assets where possible, plus PNG/JPG/SVG exports. Avoid text baked into AI-generated imagery when it may become misspelled; add final typography in the actual design files/site.
+
+WEBSITE
+Build a responsive mobile-first e-commerce website in the existing project: Home, Shop, separate Underarm product page, separate Intimate product page, About, How to Use, FAQ, Contact, policies, Cart and Checkout. Use TND, Tunisian phone validation and only owner-confirmed courier/payment information. Make order and contact forms genuinely functional through the existing backend/integrations; never fake success. Add SEO, accessibility, image optimization, fast loading and localization-ready French/Arabic support including RTL.
+
+INSTAGRAM
+Create a coherent premium 3-column grid using product hero shots, cream textures, botanical close-ups, short brand statements, ingredient transparency, packaging story and educational posts. Create matching story templates and highlight covers. Do not fabricate testimonials, ratings, endorsements, certifications or claims.
+
+SAFETY / CLAIMS
+Do not invent ingredients, INCI, formula, prices, net weight, testing, certifications, delivery terms or performance claims. Use obvious editable placeholders until I provide verified information. The intimate product is external-use only for the precise areas approved by a qualified cosmetic safety assessor. Never suggest internal vaginal application or claim to kill intimate bacteria, balance vaginal flora/pH, prevent/treat infections or cure odor. Do not shame normal body scent. Do not use “100% natural”, “organic”, “dermatologically tested”, “hypoallergenic”, “long-lasting” or similar claims without evidence and approval.
+
+WORKFLOW
+1. Audit the current project and list what exists.
+2. Present a short implementation plan and proposed asset/file structure.
+3. Create the identity and packaging assets using the exact paperboard tube format.
+4. Implement the complete website in the existing stack.
+5. Create the Instagram feed/story system and export the image assets.
+6. Test desktop and mobile, product pages, cart, checkout, forms and accessibility.
+7. Report files changed, assets created, setup steps, integrations needed and every owner-supplied detail still missing.
+
+Do not stop at a static mockup. Build a functional, polished site and a well-organized LUMA brand asset library. Follow the PDF and the supplied packaging reference closely.

@@ -1,0 +1,156 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;overflow:hidden;background:transparent}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const cfg = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+const W = cfg.w, H = cfg.h;
+const DIM = cfg.dim; // mm
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = cfg.exposure ?? 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.VSMShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const cam = new THREE.PerspectiveCamera(cfg.fov ?? 24, W / H, 1, 5000);
+cam.position.set(...cfg.cam);
+cam.lookAt(new THREE.Vector3(...(cfg.target ?? [0, 35, 0])));
+
+// lights: soft key from upper-left window, fill
+const key = new THREE.DirectionalLight(0xfff4ea, 2.3);
+key.position.set(...(cfg.key ?? [-160, 260, 180]));
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.radius = 14; key.shadow.blurSamples = 25;
+Object.assign(key.shadow.camera, { left: -200, right: 200, top: 200, bottom: -200, near: 10, far: 900 });
+key.shadow.bias = -0.0004;
+scene.add(key);
+scene.add(new THREE.HemisphereLight(0xfff8f2, 0xe8d8d0, 0.6));
+
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.ShadowMaterial({ opacity: cfg.shadow ?? 0.16 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+const loader = new THREE.TextureLoader();
+const tex = (url) => new Promise((res) => loader.load(url, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; res(t); }));
+
+// subtle paper grain bump
+function grain() {
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const g = c.getContext('2d'); const id = g.createImageData(512, 512);
+  for (let i = 0; i < id.data.length; i += 4) { const v = 118 + Math.random() * 20; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; }
+  g.putImageData(id, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 3); return t;
+}
+const bump = grain();
+const paper = (map) => new THREE.MeshStandardMaterial({ map, roughness: 0.88, metalness: 0, bumpMap: bump, bumpScale: 0.25 });
+
+async function tube(p) {
+  const g = new THREE.Group();
+  const b = DIM.bleed, r = DIM.d / 2;
+  const body = await tex(`.tex/${p.key}-body.png`);
+  body.wrapS = THREE.RepeatWrapping;
+  body.repeat.set((Math.PI * DIM.d) / (DIM.wrapW + 2 * b), DIM.h / (DIM.h + 2 * b));
+  body.offset.set(b / (DIM.wrapW + 2 * b), b / (DIM.h + 2 * b));
+  const sideMat = paper(body);
+  const edge = new THREE.MeshStandardMaterial({ color: 0xf1e8dc, roughness: 0.9 });
+  const cyl = new THREE.Mesh(new THREE.CylinderGeometry(r, r, DIM.h, 160, 1, true), sideMat);
+  cyl.position.y = DIM.h / 2; cyl.castShadow = true; cyl.receiveShadow = true;
+  g.add(cyl);
+  // inner wall (liner) visible at the rim
+  const inner = new THREE.Mesh(new THREE.CylinderGeometry(r - 1, r - 1, DIM.h, 160, 1, true), new THREE.MeshStandardMaterial({ color: 0xf3ece2, roughness: 0.6, side: THREE.BackSide }));
+  inner.position.y = DIM.h / 2; g.add(inner);
+  const rim = new THREE.Mesh(new THREE.RingGeometry(DIM.neckD / 2, r, 160), edge); rim.rotation.x = -Math.PI / 2; rim.position.y = DIM.h; g.add(rim);
+  // inner shoulder tube that the cap slides over
+  const nr = DIM.neckD / 2;
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(nr, nr, DIM.neck, 160, 1, true), new THREE.MeshStandardMaterial({ color: 0xF3EADF, roughness: 0.9, bumpMap: bump, bumpScale: 0.25 }));
+  neck.position.y = DIM.h + DIM.neck / 2; neck.castShadow = true; g.add(neck);
+  const neckIn = new THREE.Mesh(new THREE.CylinderGeometry(nr - 0.8, nr - 0.8, DIM.neck + 2, 160, 1, true), new THREE.MeshStandardMaterial({ color: 0xF6F1EA, roughness: 0.6, side: THREE.BackSide }));
+  neckIn.position.y = DIM.h + DIM.neck / 2 - 1; g.add(neckIn);
+  const nrim = new THREE.Mesh(new THREE.RingGeometry(nr - 0.8, nr, 160), edge); nrim.rotation.x = -Math.PI / 2; nrim.position.y = DIM.h + DIM.neck; g.add(nrim);
+  const base = new THREE.Mesh(new THREE.CircleGeometry(r, 120), edge); base.rotation.x = Math.PI / 2; base.position.y = 0.05; g.add(base);
+  // thick cream / balm surface, slightly domed, just below the rim
+  const fill = p.fill ?? 0.94;
+  const creamMat = new THREE.MeshPhysicalMaterial({ color: p.cream ?? 0xf7f1e6, roughness: 0.42, clearcoat: 0.25, clearcoatRoughness: 0.5, sheen: 0.3 });
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(10, 8, 8), creamMat);
+  const sr = (DIM.neckD / 2 - 0.8) / Math.sin(0.42);
+  dome.geometry.dispose();
+  dome.geometry = new THREE.SphereGeometry(sr, 128, 48, 0, Math.PI * 2, 0, 0.42);
+  // gentle swirl displacement
+  const pos = dome.geometry.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i); const a = Math.atan2(z, x), d = Math.hypot(x, z);
+    pos.setY(i, pos.getY(i) + Math.sin(a * 3 + d * 0.35) * 0.35 * (d / r));
+  }
+  dome.geometry.computeVertexNormals();
+  dome.position.y = DIM.h + DIM.neck + (p.creamTop ?? 0.6) - sr;
+  dome.castShadow = true;
+  g.add(dome);
+  // closed cap
+  const cap = await capMesh(p);
+  g.userData.cap = cap;
+  g.rotation.y = -(p.face ?? 0.3127) * Math.PI * 2 + (p.turn ?? 0);
+  return g;
+}
+
+async function capMesh(p) {
+  const g = new THREE.Group();
+  const b = DIM.bleed, r = DIM.capD / 2;
+  const side = await tex(`.tex/${p.key}-cap.png`);
+  side.wrapS = THREE.RepeatWrapping;
+  side.repeat.set((Math.PI * DIM.capD) / (DIM.capW + 2 * b), DIM.capH / (DIM.capH + 2 * b));
+  side.offset.set(b / (DIM.capW + 2 * b), b / (DIM.capH + 2 * b));
+  const top = await tex(`.tex/${p.key}-top.png`);
+  const k = DIM.capD / (DIM.capD + 2 * b);
+  top.repeat.set(k, k); top.offset.set((1 - k) / 2, (1 - k) / 2);
+  const s = new THREE.Mesh(new THREE.CylinderGeometry(r, r, DIM.capH, 160, 1, true), paper(side));
+  s.position.y = DIM.capH / 2; s.castShadow = true; s.receiveShadow = true; g.add(s);
+  const t = new THREE.Mesh(new THREE.CircleGeometry(r, 160), paper(top));
+  t.rotation.x = -Math.PI / 2; t.position.y = DIM.capH; t.castShadow = true; g.add(t);
+  // round the top edge slightly
+  const tor = new THREE.Mesh(new THREE.TorusGeometry(r - 0.6, 0.6, 12, 160), new THREE.MeshStandardMaterial({ color: p.edge, roughness: 0.9 }));
+  tor.rotation.x = Math.PI / 2; tor.position.y = DIM.capH - 0.3; g.add(tor);
+  const inner = new THREE.Mesh(new THREE.CylinderGeometry(r - 0.9, r - 0.9, DIM.capH, 160, 1, true), new THREE.MeshStandardMaterial({ color: 0xf1e8dc, roughness: 0.9, side: THREE.BackSide }));
+  inner.position.y = DIM.capH / 2; g.add(inner);
+  const innerTop = new THREE.Mesh(new THREE.CircleGeometry(r - 0.9, 100), new THREE.MeshStandardMaterial({ color: 0xf1e8dc, roughness: 0.9 }));
+  innerTop.rotation.x = Math.PI / 2; innerTop.position.y = DIM.capH - 0.8; g.add(innerTop);
+  return g;
+}
+
+for (const it of cfg.items) {
+  const t = await tube(it);
+  t.position.set(...(it.pos ?? [0, 0, 0]));
+  if (it.state === 'closed') {
+    const cap = t.userData.cap;
+    cap.position.y = DIM.h + 0.3; // cap slides over the shoulder and rests on the body
+    cap.rotation.y = it.capTurn ?? 0; // keep wordmark facing camera
+    t.add(cap);
+  } else if (it.cap) {
+    const cap = t.userData.cap;
+    const c = it.cap;
+    cap.position.set(...c.pos);
+    if (c.flip) { cap.rotation.x = Math.PI; cap.position.y += DIM.capH; }
+    if (c.lie) { cap.rotation.z = Math.PI / 2; cap.position.y += DIM.capD / 2; }
+    cap.rotation.y = c.ry ?? 0;
+    scene.add(cap);
+  }
+  if (it.lift) t.position.y += it.lift;
+  if (it.tilt) t.rotation.x = it.tilt;
+  scene.add(t);
+}
+
+renderer.render(scene, cam);
+window.__done = true;
+</script></body></html>

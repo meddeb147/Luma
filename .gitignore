@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+.env
+.env.local
+.env.*.local
+*.log
+.claude/
+brand/_tools/.tex/
+brand/_tools/.tmp/
+.DS_Store
+Thumbs.db
