@@ -14,7 +14,7 @@ export default async function About({ params }) {
         <div className="prose" data-reveal data-d="1"><p className="eyebrow">LUMA</p>{a.body.map((x) => <p key={x}>{x}</p>)}</div>
       </div></section>
       <section className="section band"><div className="wrap split rev">
-        <div className="img" data-reveal><Image src="/images/hero-mobile.webp" alt={lang === 'ar' ? 'أنبوبا LUMA الكرتونيان، الوردي والبنفسجي' : 'Les deux tubes LUMA en carton, rose et lavande'} width={1200} height={985} sizes="(min-width:860px) 45vw, 100vw" /></div>
+        <div className="img" data-reveal><Image src="/products/duo-stone.webp" alt={lang === 'ar' ? 'علبة LUMA الوردية والأنبوب البنفسجي' : 'Le pot rose et le tube lavande LUMA'} width={1152} height={864} sizes="(min-width:860px) 45vw, 100vw" /></div>
         <div className="prose"><h2>{a.devTitle}</h2><p>{a.dev}</p><h2>{a.packTitle}</h2><p>{a.pack}</p></div>
       </div></section>
     </>

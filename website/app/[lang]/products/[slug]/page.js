@@ -5,6 +5,8 @@ import { PRODUCTS, productBySlug } from '@/lib/catalog';
 import { getSettings, canCheckout } from '@/lib/settings';
 import { fmtDT } from '@/lib/pricing';
 import Trust from '@/components/Trust';
+import DuoOffer from '@/components/DuoOffer';
+import { clientProducts, clientCfg } from '@/lib/client-data';
 import StickyBuy from '@/components/StickyBuy';
 import Gallery from '@/components/Gallery';
 import AddToCart from '@/components/AddToCart';
@@ -54,13 +56,22 @@ export default async function ProductPage({ params }) {
           {price && !canCheckout(s) ? <p className="note"><Icon name="info" />{d.checkout.closed}</p> : null}
           <Trust d={d} cod={!!s.cod} />
 
+          <div className="why">
+            <h3>{d.sell.whyTitle}</h3>
+            <ul>{d.sell.why[p.id].map(([ic, ti, tx]) => <li key={ti}><span><Icon name={ic} size={20} /></span><div><b>{ti}</b><small>{tx}</small></div></li>)}</ul>
+          </div>
+          <div className="gest">
+            <h3>{d.sell.gestTitle}</h3>
+            <ol>{d.sell.gest[p.id].map((g, i) => <li key={g}><b>{i + 1}</b><span>{g}</span></li>)}</ol>
+          </div>
+
           <div className="facts">
             <details open><summary>{P.useArea}</summary><div className="in">
               <p><strong>{p.useArea[lang]}</strong></p>
               {isInt && <p>{P.approved} : {fact(p.approvedAreas)}</p>}
             </div></details>
             <details><summary>{P.directions}</summary><div className="in">
-              <p>{d.howto.generic}</p><p>{fact(p.facts.directions)}</p>
+              <p>{d.howto.generic[p.id]}</p><p>{fact(p.facts.directions)}</p>
             </div></details>
             <details><summary>{P.ingredients}</summary><div className="in"><p>{fact(p.facts.inci)}</p></div></details>
             <details open={isInt}><summary>{P.warnings}</summary><div className="in">
@@ -71,7 +82,7 @@ export default async function ProductPage({ params }) {
             <details><summary>{P.details}</summary><div className="in"><ul>
               <li>{P.net} : {fact(p.facts.net)}</li><li>{P.pao} : {fact(p.facts.pao)}</li>
               <li>{P.manufacturer} : {fact(p.facts.manufacturer)}</li><li>{P.origin} : {fact(p.facts.origin)}</li>
-              <li>{P.packaging} : {P.packagingText}</li>
+              <li>{P.packaging} : {P.packagingText[p.id]}</li>
             </ul></div></details>
             <details><summary>{P.delivery}</summary><div className="in">
               <p>{s.deliveryText?.[lang] || <Tbd d={d} />}</p>
@@ -83,6 +94,7 @@ export default async function ProductPage({ params }) {
         </div>
       </div>
       {price && s.available[p.id] !== false ? <StickyBuy id={p.id} name={p.name[lang]} price={fmtDT(price, lang)} d={d} max={s.maxQty} /> : null}
+      <section className="section tight"><div className="wrap"><DuoOffer lang={lang} d={d} products={clientProducts(lang)} cfg={clientCfg(s)} /></div></section>
       <section className="section band"><div className="wrap">
         <h2>{P.other}</h2>
         <div style={{ maxWidth: 520 }}><ProductCard p={other} lang={lang} d={d} price={s.prices[other.id]} /></div>

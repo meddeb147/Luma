@@ -10,15 +10,18 @@ export function useTotals(products, cfg) {
   const { items } = useCart();
   const lines = items.map((it) => ({ ...it, p: products.find((p) => p.id === it.id) })).filter((l) => l.p);
   const priced = lines.every((l) => cfg.prices[l.id] > 0);
-  const subtotal = lines.reduce((a, l) => a + (cfg.prices[l.id] || 0) * l.qty, 0);
+  const gross = lines.reduce((a, l) => a + (cfg.prices[l.id] || 0) * l.qty, 0);
+  const discount = lines.length === 2 && cfg.duoDiscount > 0 ? Math.min(cfg.duoDiscount, gross) : 0;
+  const subtotal = gross - discount;
   const ship = cfg.deliveryFee < 0 ? null : cfg.freeDeliveryFrom > 0 && subtotal >= cfg.freeDeliveryFrom ? 0 : cfg.deliveryFee;
-  return { lines, priced, subtotal, ship, total: ship === null ? null : subtotal + ship };
+  return { lines, priced, gross, discount, subtotal, ship, total: ship === null ? null : subtotal + ship };
 }
 
 export function Summary({ lang, d, t }) {
   return (
     <div className="sum">
-      <div><span>{d.cart.subtotal}</span><span>{t.priced ? fmtDT(t.subtotal, lang) : d.cart.priceTbd}</span></div>
+      <div><span>{d.cart.subtotal}</span><span>{t.priced ? fmtDT(t.gross, lang) : d.cart.priceTbd}</span></div>
+      {t.discount > 0 && <div className="disc"><span>{d.ux.duoLine}</span><span>−{fmtDT(t.discount, lang)}</span></div>}
       <div><span>{d.cart.delivery}</span><span>{t.ship === null ? d.cart.deliveryTbd : t.ship === 0 ? d.cart.free : fmtDT(t.ship, lang)}</span></div>
       <div className="tot"><span>{d.cart.total}</span><span>{t.priced && t.total !== null ? fmtDT(t.total, lang) : '—'}</span></div>
     </div>

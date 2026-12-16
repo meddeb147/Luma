@@ -12,12 +12,13 @@ export const DEFAULT_SETTINGS = {
   deliveryText: { fr: '', ar: '' },   // courier, coverage, delays (owner text)
   cod: false,                 // cash on delivery confirmed by the owner
   maxQty: 10,
+  duoDiscount: 0,             // DT off when both creams are in the same order; 0 = no duo offer
   announcement: { fr: '', ar: '' },   // only a real offer or delivery message
   phone: '', whatsapp: '', email: '', hours: { fr: '', ar: '' },
   instagram: '', facebook: '', tiktok: '',
 };
 
-const NUM = ['deliveryFee', 'freeDeliveryFrom', 'maxQty'];
+const NUM = ['deliveryFee', 'freeDeliveryFrom', 'maxQty', 'duoDiscount'];
 const URLS = ['instagram', 'facebook', 'tiktok'];
 const LOC = ['deliveryText', 'announcement', 'hours'];
 const strip = (v, max) => String(v ?? '').replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, ' ').trim().slice(0, max);
@@ -76,6 +77,7 @@ export const randomTestSettings = () => ({
   testPrices: true, ordersOpen: true, cod: true,
   prices: { underarm: rnd(29, 49), intimate: rnd(35, 59) },
   deliveryFee: rnd(6, 9),
+  duoDiscount: rnd(5, 9),
   deliveryText: { fr: '[TEST] Livraison fictive — prix de test', ar: '[تجربة] توصيل تجريبي — أسعار تجريبية' },
   announcement: { fr: 'Site en test — les prix sont fictifs, aucune commande ne sera livrée.', ar: 'الموقع في مرحلة التجربة — الأسعار تجريبية ولن يتمّ توصيل أيّ طلب.' },
 });

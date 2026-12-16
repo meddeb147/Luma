@@ -256,7 +256,7 @@ function OrderDrawer({ order, close, wa, onChange, go }) {
         <div className="card">
           <h3>Produits</h3>
           {o.lines.map((l) => <div className="line" key={l.id}><img src={PROD[l.id]?.images[0].src} alt="" style={{ background: l.id === 'underarm' ? 'var(--rose)' : 'var(--lav)' }} /><div><b>{l.name}</b><div className="muted">{l.qty} × {DT(l.unit)}</div></div><b>{DT(l.total)}</b></div>)}
-          <div className="totals"><div><span className="muted">Sous-total</span><span>{DT(o.subtotal)}</span></div><div><span className="muted">Livraison</span><span>{o.ship === 0 ? 'Offerte' : DT(o.ship)}</span></div><div className="t"><span>Total à encaisser</span><span>{DT(o.total)}</span></div></div>
+          <div className="totals">{o.discount > 0 && <div><span className="muted">Offre Duo</span><span>−{DT(o.discount)}</span></div>}<div><span className="muted">Sous-total</span><span>{DT(o.subtotal)}</span></div><div><span className="muted">Livraison</span><span>{o.ship === 0 ? 'Offerte' : DT(o.ship)}</span></div><div className="t"><span>Total à encaisser</span><span>{DT(o.total)}</span></div></div>
           <p className="muted" style={{ margin: '8px 0 0' }}>💵 Paiement à la livraison</p>
         </div>
 
@@ -380,6 +380,8 @@ function Products({ tick }) {
             </div>
           </div>
         </div>); })}</div>}
+      {s && <div className="card" style={{ marginTop: 16 }}><h3>Offre Duo 💗</h3><p className="muted" style={{ marginTop: 0 }}>Remise en DT quand la cliente achète les deux crèmes dans la même commande (0 = pas d’offre). Le site affiche alors « Le Duo » avec l’économie.</p>
+        <label style={{ maxWidth: 260 }}>Remise Duo (DT)<input type="number" min="0" step="0.5" value={s.duoDiscount ?? 0} onChange={(e) => setS({ ...s, duoDiscount: e.target.value })} /></label></div>}
       {s && <div className="row" style={{ marginTop: 16, justifyContent: 'flex-start' }}><button className="btn p" onClick={save}>Enregistrer les prix</button><span className="muted">{msg}</span></div>}
     </div>
   </>);
@@ -461,7 +463,7 @@ function Settings() {
       <div className="card" style={{ background: s.testPrices ? '#fff4e5' : undefined }}><h3>Prix de test</h3>
         <p className="muted" style={{ marginTop: 0 }}>{s.testPrices ? 'Les prix actuels sont des prix de TEST tirés au hasard (un bandeau l’indique sur le site). Remplacez-les par vos vrais prix et décochez la case avant de vendre.' : 'Pour tester les commandes sans vrais prix, tirez des prix au hasard.'}</p>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-          <button type="button" className="btn" onClick={() => { const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1)); setS({ ...s, testPrices: true, ordersOpen: true, cod: true, prices: { underarm: r(29, 49), intimate: r(35, 59) }, deliveryFee: r(6, 9) }); setMsg('Nouveaux prix tirés — cliquez « Enregistrer »'); }}>🎲 Prix de test aléatoires</button>
+          <button type="button" className="btn" onClick={() => { const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1)); setS({ ...s, testPrices: true, ordersOpen: true, cod: true, prices: { underarm: r(29, 49), intimate: r(35, 59) }, deliveryFee: r(6, 9), duoDiscount: r(5, 9) }); setMsg('Nouveaux prix tirés — cliquez « Enregistrer »'); }}>🎲 Prix de test aléatoires</button>
           <label className="chk"><input type="checkbox" checked={!!s.testPrices} onChange={(e) => set('testPrices', e.target.checked)} />Prix de test (fictifs)</label>
         </div></div>
       <div className="card"><h3>Commandes & prix (DT)</h3><div className="grid">

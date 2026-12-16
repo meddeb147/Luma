@@ -37,7 +37,7 @@ export async function POST(req) {
   if (dup) return json({ ok: true, ref: dup.ref, total: dup.total, duplicate: true });
 
   const doc = {
-    ref: newRef(now), ...v.data, lines: o.lines, subtotal: o.subtotal, ship: o.ship, total: o.total, payment: 'cod',
+    ref: newRef(now), ...v.data, lines: o.lines, ...(o.discount ? { gross: o.gross, discount: o.discount } : {}), subtotal: o.subtotal, ship: o.ship, total: o.total, payment: 'cod',
     lang: body.lang === 'ar' ? 'ar' : 'fr', status: 'new', adminNote: '', ip, createdAt: now, updatedAt: now, history: [{ status: 'new', at: now }],
     source: clean(req.headers.get('referer'), 200),
   };

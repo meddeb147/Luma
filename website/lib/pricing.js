@@ -15,10 +15,13 @@ export function computeOrder(items, s) {
     if (s.available?.[p.id] === false) { errors.push(`unavailable:${p.id}`); continue; }
     lines.push({ id: p.id, name: p.name.fr, qty, unit, total: round(qty * unit) });
   }
-  const subtotal = round(lines.reduce((a, l) => a + l.total, 0));
+  const gross = round(lines.reduce((a, l) => a + l.total, 0));
+  // Duo offer: a fixed amount off, once per order, when both creams are in it (never more than the order).
+  const discount = lines.length === 2 && s.duoDiscount > 0 ? Math.min(round(s.duoDiscount), gross) : 0;
+  const subtotal = round(gross - discount);
   const fee = s.deliveryFee >= 0 ? s.deliveryFee : null;
   const ship = fee === null ? null : s.freeDeliveryFrom > 0 && subtotal >= s.freeDeliveryFrom ? 0 : fee;
-  return { lines, errors, subtotal, ship, total: ship === null ? null : round(subtotal + ship) };
+  return { lines, errors, gross, discount, subtotal, ship, total: ship === null ? null : round(subtotal + ship) };
 }
 
 const round = (n) => Math.round(n * 1000) / 1000;

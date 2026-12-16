@@ -43,3 +43,13 @@ test('CSV export escapes separators and quotes', () => {
   assert.ok(csv.includes('"A; ""x"""'));
   assert.equal(csv.split('\r\n').length, 5);
 });
+
+import { computeOrder } from '../lib/pricing.js';
+test('Duo discount applies once, only with both creams', () => {
+  const s = { prices: { underarm: 40, intimate: 45 }, available: {}, deliveryFee: 7, freeDeliveryFrom: 0, maxQty: 10, duoDiscount: 8 };
+  const both = computeOrder([{ id: 'underarm', qty: 2 }, { id: 'intimate', qty: 1 }], s);
+  assert.equal(both.gross, 125); assert.equal(both.discount, 8); assert.equal(both.subtotal, 117); assert.equal(both.total, 124);
+  const one = computeOrder([{ id: 'underarm', qty: 2 }], s);
+  assert.equal(one.discount, 0); assert.equal(one.total, 87);
+  assert.equal(computeOrder([{ id: 'underarm', qty: 1 }, { id: 'intimate', qty: 1 }], { ...s, duoDiscount: 0 }).discount, 0);
+});

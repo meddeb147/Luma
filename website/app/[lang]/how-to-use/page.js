@@ -16,14 +16,14 @@ export default async function HowTo({ params }) {
         <section key={p.id} className={`section ${i ? 'band lav' : 'band blush'}`} id={p.id}>
           <div className={`wrap split ${i ? 'rev' : ''}`}>
             <div className={`img ${i ? '' : 'arch'}`} data-reveal>{i
-              ? <Image src="/products/intimate-open-cream.webp" alt={p.images[1].alt[lang]} width={1000} height={667} sizes="(min-width:860px) 45vw, 100vw" />
-              : <Image src="/images/lifestyle-arm-raised-2.webp" alt={lang === 'ar' ? 'امرأة مبتسمة ومرتاحة' : 'Femme souriante et détendue'} width={1000} height={1189} sizes="(min-width:860px) 45vw, 100vw" />}</div>
+              ? <Image src="/products/tube-lying.webp" alt={p.images[2].alt[lang]} width={864} height={864} sizes="(min-width:860px) 45vw, 100vw" />
+              : <Image src="/products/jar-open-stone.webp" alt={p.images[2].alt[lang]} width={864} height={864} sizes="(min-width:860px) 45vw, 100vw" />}</div>
             <div className={`acc-${p.accent}`} style={{ display: 'grid', gap: 14 }} data-reveal data-d="1">
               <span className="chip">{p.useArea[lang]}</span>
               <h2 style={{ margin: 0 }}>{p.name[lang]}</h2>
               {p.id === 'intimate' && <div className="alert lav"><Icon name="alert" /><span>{d.product.extBanner}</span></div>}
               <ol className="steps">
-                <li>{d.howto.generic}</li>
+                <li>{d.howto.generic[p.id]}</li>
                 <li><span>{d.product.directions} : <Tbd d={d} /></span></li>
               </ol>
               <p className="small muted">{d.howto.tbdDirections}</p>

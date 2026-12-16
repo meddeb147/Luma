@@ -5,12 +5,14 @@ import { PRODUCTS } from '@/lib/catalog';
 import { getSettings } from '@/lib/settings';
 import ProductCard from '@/components/ProductCard';
 import Compare from '@/components/Compare';
+import DuoOffer from '@/components/DuoOffer';
+import { clientProducts, clientCfg } from '@/lib/client-data';
 import { Icon } from '@/components/Icon';
 
 export const revalidate = 60;
 
 const A = (lang, fr, ar) => (lang === 'ar' ? ar : fr);
-const FEED = ['01-underarm-hero', '04-lavender', '07-packaging', '03-intimate-hero', '06-botanical', '09-duo-soon'];
+const FEED = [1, 2, 3, 4, 5, 6];
 
 export default async function Home({ params }) {
   const { lang } = await params;
@@ -37,8 +39,8 @@ export default async function Home({ params }) {
           </div>
           <div style={{ position: 'relative' }} className="fade d1">
             <div className="hero-art">
-              <Image className="only-desk" src="/images/hero-desktop.webp" alt={A(lang, 'Les deux tubes LUMA en carton ouverts, rose et lavande, avec leurs capuchons, sur une pierre au milieu des fleurs', 'أنبوبا LUMA الكرتونيان مفتوحان، الوردي والبنفسجي مع غطاءيهما، على حجر بين الزهور')} fill priority sizes="(min-width:960px) 52vw, 1px" />
-              <Image className="only-mob" src="/images/hero-mobile.webp" alt={A(lang, 'Les deux tubes LUMA en carton, rose et lavande', 'أنبوبا LUMA الكرتونيان، الوردي والبنفسجي')} fill priority sizes="(max-width:959px) 100vw, 1px" />
+              <Image className="only-desk" src="/products/duo-square.webp" alt={A(lang, 'Le pot rose LUMA Underarm Cream et le tube lavande LUMA Intimate Freshness Cream sur une pierre, entre fleurs de cerisier et lavande', 'علبة LUMA Underarm Cream الوردية وأنبوب LUMA Intimate Freshness Cream البنفسجي على حجر بين زهور الكرز والخزامى')} fill priority sizes="(min-width:960px) 52vw, 1px" />
+              <Image className="only-mob" src="/products/duo-portrait.webp" alt={A(lang, 'Le pot rose et le tube lavande LUMA', 'علبة LUMA الوردية والأنبوب البنفسجي')} fill priority sizes="(max-width:959px) 100vw, 1px" />
             </div>
             <div className="float f1"><Image src="/images/botanical-pink-flowers.webp" alt="" fill sizes="200px" /></div>
             <div className="float f2"><Image src="/images/botanical-lavender-sprigs.webp" alt="" fill sizes="160px" /></div>
@@ -61,10 +63,22 @@ export default async function Home({ params }) {
         </div>
       </section>
 
-      {/* EDITORIAL LIFESTYLE */}
+      {/* DUO OFFER */}
+      <section className="section tight" style={{ paddingTop: 0 }}><div className="wrap" data-reveal><DuoOffer lang={lang} d={d} products={clientProducts(lang)} cfg={clientCfg(s)} /></div></section>
+
+      {/* HOW TO ORDER */}
       <section className="section band blush">
+        <div className="wrap">
+          <div className="center" data-reveal><p className="eyebrow">{A(lang, 'Simple et sans risque', 'بسيط ودون مخاطرة')}</p><h2>{d.sell.stepsTitle}</h2><p className="lead">{d.sell.stepsLead}</p></div>
+          <ol className="osteps" data-reveal>{[...d.sell.steps, ...(s.cod ? [d.sell.codStep] : [])].map(([ti, tx], i) => <li key={ti}><b>{i + 1}</b><h3>{ti}</h3><p>{tx}</p></li>)}</ol>
+          <p className="center" style={{ marginTop: 26 }}><Link href={L('/shop')} className="btn">{d.common.discover}<Icon name="arrow" className="flip" /></Link></p>
+        </div>
+      </section>
+
+      {/* EDITORIAL LIFESTYLE */}
+      <section className="section">
         <div className="wrap split">
-          <div className="img arch" data-reveal><Image src="/images/lifestyle-arm-raised.webp" alt={A(lang, 'Femme détendue, bras levé, en débardeur blanc', 'امرأة مسترخية ترفع ذراعها، بقميص أبيض')} width={900} height={926} sizes="(min-width:860px) 45vw, 100vw" /></div>
+          <div className="img arch" data-reveal><Image src="/products/jar-hand.webp" alt={A(lang, 'Une main tient le pot LUMA rose ouvert', 'يد تحمل علبة LUMA الوردية مفتوحة')} width={895} height={1120} sizes="(min-width:860px) 45vw, 100vw" /></div>
           <div data-reveal data-d="1">
             <p className="eyebrow">LUMA Underarm Cream</p>
             <h2>{h.lifeTitle}</h2>
@@ -89,9 +103,9 @@ export default async function Home({ params }) {
         <div className="wrap split rev">
           <div className="imgs" data-reveal>
             <div className="mosaic">
-              <figure className="big"><Image src="/products/underarm-open-cream.webp" alt={A(lang, 'Tube ouvert : la crème épaisse en haut du tube', 'الأنبوب مفتوح: الكريم الكثيف في أعلاه')} fill sizes="(min-width:860px) 30vw, 100vw" /><figcaption>{h.packCaps[0]}</figcaption></figure>
-              <figure className="sq"><Image src="/products/intimate-label-closeup.webp" alt={A(lang, 'Tube lavande imprimé de fleurs', 'أنبوب بنفسجي مطبوع بالزهور')} fill sizes="(min-width:860px) 22vw, 50vw" /><figcaption>{h.packCaps[1]}</figcaption></figure>
-              <figure className="sq"><Image src="/products/paperboard-texture.webp" alt={A(lang, 'Matière carton du tube', 'مادّة الكرتون للأنبوب')} fill sizes="(min-width:860px) 22vw, 50vw" /><figcaption>{h.packCaps[2]}</figcaption></figure>
+              <figure className="big"><Image src="/products/jar-open-top.webp" alt={A(lang, 'Le pot rose ouvert, crème blanche', 'العلبة الوردية مفتوحة، كريم أبيض')} fill sizes="(min-width:860px) 30vw, 100vw" /><figcaption>{h.packCaps[0]}</figcaption></figure>
+              <figure className="sq"><Image src="/products/tube-packshot.webp" alt={A(lang, 'Le tube souple lavande', 'الأنبوب الليّن بلون الخزامى')} fill sizes="(min-width:860px) 22vw, 50vw" /><figcaption>{h.packCaps[1]}</figcaption></figure>
+              <figure className="sq"><Image src="/products/tube-pouch.webp" alt={A(lang, 'Le tube dans une trousse', 'الأنبوب في حقيبة زينة')} fill sizes="(min-width:860px) 22vw, 50vw" /><figcaption>{h.packCaps[2]}</figcaption></figure>
             </div>
           </div>
           <div data-reveal data-d="1">
@@ -115,7 +129,7 @@ export default async function Home({ params }) {
       {/* INGREDIENTS / TRANSPARENCY */}
       <section className="section">
         <div className="wrap split">
-          <div className="img arch" data-reveal><Image src="/products/intimate-packshot.webp" alt={A(lang, 'Tube LUMA Intimate Freshness Cream lavande, ouvert', 'أنبوب LUMA Intimate Freshness Cream البنفسجي مفتوحًا')} width={1100} height={1514} sizes="(min-width:860px) 45vw, 100vw" style={{ objectPosition: '50% 25%' }} /></div>
+          <div className="img arch" data-reveal><Image src="/products/tube-stone.webp" alt={A(lang, 'Le tube LUMA lavande sur une pierre', 'أنبوب LUMA البنفسجي على حجر')} width={864} height={864} sizes="(min-width:860px) 45vw, 100vw" /></div>
           <div data-reveal data-d="1">
             <p className="eyebrow">INCI</p>
             <h2>{h.ingTitle}</h2>
@@ -143,7 +157,7 @@ export default async function Home({ params }) {
           <div className="sec-head" data-reveal><div><p className="eyebrow">Instagram</p><h2>{h.instaTitle}</h2></div><p className="lead">{h.instaLead}</p></div>
           <div className="igrid" data-reveal>
             {FEED.map((f) => {
-              const img = <Image src={`/social/feed/luma-post-${f}.webp`} alt="" width={540} height={675} sizes="(min-width:860px) 16vw, 33vw" />;
+              const img = <Image src={`/social/feed/luma-0${f}.webp`} alt="" width={540} height={675} sizes="(min-width:860px) 16vw, 33vw" />;
               return insta ? <a key={f} href={insta} target="_blank" rel="noopener noreferrer" aria-label="Instagram LUMA">{img}</a> : <div key={f}>{img}</div>;
             })}
           </div>
@@ -160,7 +174,7 @@ export default async function Home({ params }) {
               <p style={{ opacity: .9, maxWidth: '40ch' }}>{h.contactText}</p>
               <Link href={L('/contact')} className="btn light">{d.common.contactUs}<Icon name="arrow" className="flip" /></Link>
             </div>
-            <div className="pic" style={{ position: 'relative' }}><Image src="/images/hero-duo-wide.webp" alt="" fill sizes="(min-width:860px) 45vw, 100vw" /></div>
+            <div className="pic" style={{ position: 'relative' }}><Image src="/products/duo-wide.webp" alt="" fill sizes="(min-width:860px) 45vw, 100vw" style={{ objectPosition: '72% 50%' }} /></div>
           </div>
         </div>
       </section>
