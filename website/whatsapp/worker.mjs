@@ -17,7 +17,8 @@ import { WA_STATE_ID, REPLY_WINDOW_MS, jidFor, phoneFromJid, parseReply, ackText
 
 let quitClient = null;
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-for (const f of ['.env.local', '.env']) { const p = path.join(ROOT, f); if (fs.existsSync(p)) try { process.loadEnvFile(p); } catch {} }
+// whatsapp/.env.whatsapp (written by LANCER-WHATSAPP.bat) wins: it points at the same database as the live site.
+for (const f of ['whatsapp/.env.whatsapp', '.env.local', '.env']) { const p = path.join(ROOT, f); if (fs.existsSync(p)) try { process.loadEnvFile(p); } catch {} }
 
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), '[wa]', ...a);
 const logger = pino({ level: process.env.WA_LOG_LEVEL || 'silent' });
@@ -32,6 +33,7 @@ else {
   if (!process.env.MONGODB_URI) { console.error('MONGODB_URI missing (.env.local)'); process.exit(1); }
   const real = await new MongoClient(process.env.MONGODB_URI).connect();
   db = real.db(process.env.MONGODB_DB || 'luma');
+  try { const u = new URL(process.env.MONGODB_URI); log(`database: ${u.host} / ${db.databaseName}`); } catch {}
   quitClient = real;
 }
 const stateCol = db.collection('wa_state');
@@ -96,7 +98,8 @@ async function start() {
       if (process.env.WA_TEST_FAKEDB) log('QR', u.qr.slice(0, 40) + '…');
       if (qrCount > MAX_QR) { log('QR not scanned, stopping'); await stop('qr-expired'); return; }
       await setState({ status: 'qr', qr: await QRCode.toDataURL(u.qr, { margin: 1, width: 320, color: { dark: '#302B2D', light: '#FFFFFF' } }) });
-      log('new QR code shown in /admin');
+      log('new QR code shown in /admin — or scan it here: WhatsApp > Appareils connectés > Connecter un appareil');
+      if (!process.env.WA_TEST_FAKEDB) console.log(await QRCode.toString(u.qr, { type: 'terminal', small: true }));
     }
     if (u.connection === 'open') {
       connected = true; qrCount = 0;
@@ -196,7 +199,7 @@ async function processOutbox() {
 // ---------- main loop: heartbeat + admin commands ----------
 await outbox.updateMany({ status: 'sending' }, { $set: { status: 'pending' } }); // retry jobs cut by a restart
 const hasSession = !!(await authCol.findOne({ _id: 'creds', 'v.me': { $exists: true } }));
-await setState({ status: 'disconnected', qr: null, command: hasSession || process.env.WA_TEST_FAKEDB === 'auto' ? 'connect' : null, workerStartedAt: new Date() });
+await setState({ status: 'disconnected', qr: null, command: hasSession || process.env.WA_AUTOCONNECT === '1' || process.env.WA_TEST_FAKEDB === 'auto' ? 'connect' : null, workerStartedAt: new Date() });
 log(hasSession ? 'saved session found, reconnecting' : 'ready — click "Connecter WhatsApp" in /admin');
 
 async function tick() {

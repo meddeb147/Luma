@@ -66,7 +66,7 @@ function Orders({ goWa }) {
   </>);
 }
 
-const WA_ERR = { 'worker-offline': 'Le service WhatsApp ne tourne pas (npm run whatsapp).', 'not-connected': 'WhatsApp n’est pas connecté : onglet WhatsApp → scanner le QR code.', 'not-new': 'Seules les commandes « Nouvelle » peuvent être confirmées.', 'already-queued': 'Message déjà en cours d’envoi.', 'not-on-whatsapp': 'Ce numéro n’a pas WhatsApp.', db: 'Base de données indisponible.' };
+const WA_ERR = { 'worker-offline': 'Le service WhatsApp ne tourne pas : double-cliquez sur website\\whatsapp\\LANCER-WHATSAPP.bat sur le PC.', 'not-connected': 'WhatsApp n’est pas connecté : onglet WhatsApp → scanner le QR code.', 'not-new': 'Seules les commandes « Nouvelle » peuvent être confirmées.', 'already-queued': 'Message déjà en cours d’envoi.', 'not-on-whatsapp': 'Ce numéro n’a pas WhatsApp.', db: 'Base de données indisponible.' };
 
 function WaButton({ o, reload, goWa, auto }) {
   const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
@@ -117,7 +117,14 @@ function WhatsApp() {
     <h2>WhatsApp</h2>
     <div className="card">
       {st.status === 'offline' && <><div className="ok"><b>Sans rien installer :</b> dans « Commandes », le bouton vert <b>📲 Confirmer via WhatsApp</b> ouvre votre WhatsApp avec le message prêt. Vous appuyez sur Envoyer, et quand la cliente touche le lien de confirmation, la commande passe en « Confirmée » ici, en direct.</div>
-        <div className="warn"><b>Envoi 100 % automatique (QR code) :</b> le service WhatsApp n’est pas lancé. Il ne peut pas tourner sur Vercel : lancez-le sur un PC allumé ou un petit serveur, avec la même base MongoDB :<br /><code>cd website</code> puis <code>npm run whatsapp</code> — le QR code apparaîtra ici.</div></>}
+        <div className="warn"><b>Envoi 100 % automatique (QR code) :</b> le service WhatsApp n’est pas lancé. Vercel ne peut pas le faire tourner, il tourne sur votre PC :
+          <ol style={{ margin: '8px 0 0', paddingInlineStart: 20, lineHeight: 1.7 }}>
+            <li>Sur le PC, ouvrez le dossier du projet <code>Luma\website\whatsapp</code>.</li>
+            <li>Double-cliquez sur <b>LANCER-WHATSAPP.bat</b>.</li>
+            <li>La première fois, collez la valeur <code>MONGODB_URI</code> de Vercel (Settings → Environment Variables). Pour un test en local, appuyez juste sur Entrée.</li>
+            <li>Le QR code apparaît ici, sur cette page, en quelques secondes. Scannez-le : WhatsApp → Appareils connectés → Connecter un appareil.</li>
+          </ol>
+          <p style={{ margin: '8px 0 0' }}>Laissez la fenêtre noire ouverte : l’envoi automatique marche tant que le PC est allumé.</p></div></>}
       {st.status === 'disconnected' && <><p>Aucun numéro connecté.{st.error === 'qr-expired' && ' Le QR code a expiré.'}{st.error === 'logged-out' && ' La session a été fermée depuis le téléphone.'}</p>
         <button className="p" disabled={busy || st.command === 'connect'} onClick={() => act('connect')}>{st.command === 'connect' ? 'Préparation du QR code…' : 'Connecter WhatsApp'}</button></>}
       {st.status === 'connecting' && <p>Connexion en cours…</p>}

@@ -33,13 +33,11 @@ npm test                       # unit + API tests (no database needed)
 5. Test: open the shop on your phone, order → the order appears in `/admin` within 3 s (sound + "NOUVEAU") → **📲 Confirmer via WhatsApp** → WhatsApp opens with the message → send it to yourself / a test number → tap the confirm link → the order turns **Confirmée** in the admin.
 
 ## WhatsApp order confirmation (/admin → WhatsApp)
-1. On a machine that **stays on** (small VPS, Railway/Render "worker", or your own PC), in this folder with the same `.env.local`:
-   ```
-   npm install
-   npm run whatsapp
-   ```
+1. **Windows PC (easiest):** double-click `website/whatsapp/LANCER-WHATSAPP.bat`. The first time it asks for `MONGODB_URI`: paste the value from Vercel → Settings → Environment Variables (same database as the live site), or press Enter to use the local `.env.local`. It is saved in `whatsapp/.env.whatsapp` (git-ignored; delete it to change database). The QR code then appears in the window **and** in `/admin` → WhatsApp. Keep the window open; it restarts the service by itself if it stops.
+   To start it with Windows: `Win+R` → `shell:startup` → put a shortcut to the `.bat` there.
+   **Other machines (VPS, Railway/Render worker):** `npm install` then `npm run whatsapp` with `MONGODB_URI` / `MONGODB_DB` set.
    Vercel cannot run it (it needs a permanent connection). The worker and the website only talk through MongoDB, so the site can stay on Vercel.
-2. `/admin` → **WhatsApp** → **Connecter WhatsApp** → scan the QR code from the shop phone (WhatsApp → Appareils connectés → Connecter un appareil). The session is saved in MongoDB, so restarts reconnect automatically.
+2. `/admin` → **WhatsApp** → scan the QR code (if it expired, click **Connecter WhatsApp**) from the shop phone (WhatsApp → Appareils connectés → Connecter un appareil). The session is saved in MongoDB, so restarts reconnect automatically.
    Without the worker (Vercel only) the button **📲 Confirmer via WhatsApp** opens your own WhatsApp with the message ready: you press Send; link answers are still automatic, 1/0 replies you read yourself and click ✓ Confirmée / ✕ Annulée.
 3. `/admin` → **Commandes** → **📲 Envoyer confirmation WhatsApp** on a "Nouvelle" order. The customer gets the order summary and can:
    - reply **1** / « Confirmer » / « نعم » / « تأكيد » → order becomes **Confirmée**
