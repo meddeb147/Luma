@@ -6,13 +6,19 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --import ./tests/register.mjs --test tests/*.test.mjs"
+    "test": "node --import ./tests/register.mjs --test tests/*.test.mjs",
+    "whatsapp": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON whatsapp/worker.mjs"
   },
   "dependencies": {
+    "baileys": "^7.2.3",
     "mongodb": "^6.12.0",
     "next": "^16.5.0",
+    "pino": "^10.4.0",
+    "qrcode": "^1.5.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

@@ -9,16 +9,16 @@ const api = (u, o = {}) => fetch(u, { ...o, headers: { 'Content-Type': 'applicat
 export default function AdminApp() {
   const [tab, setTab] = useState('orders');
   return (<>
-    <header><b>LUMA</b><nav>{[['orders', 'Commandes'], ['messages', 'Messages'], ['settings', 'Réglages']].map(([k, l]) => <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>)}</nav>
+    <header><b>LUMA</b><nav>{[['orders', 'Commandes'], ['whatsapp', 'WhatsApp'], ['messages', 'Messages'], ['settings', 'Réglages']].map(([k, l]) => <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>)}</nav>
       <button style={{ marginLeft: 'auto', background: 'none', color: '#fff', border: 0, cursor: 'pointer' }} onClick={async () => { await fetch('/api/admin/logout', { method: 'POST' }); location.href = '/admin/login'; }}>Déconnexion</button></header>
-    <main>{tab === 'orders' ? <Orders /> : tab === 'messages' ? <Messages /> : <Settings />}</main>
+    <main>{tab === 'orders' ? <Orders goWa={() => setTab('whatsapp')} /> : tab === 'whatsapp' ? <WhatsApp /> : tab === 'messages' ? <Messages /> : <Settings />}</main>
   </>);
 }
 
-function Orders() {
+function Orders({ goWa }) {
   const [q, setQ] = useState(''); const [status, setStatus] = useState(''); const [data, setData] = useState(null);
   const load = useCallback(() => api(`/api/admin/orders?q=${encodeURIComponent(q)}&status=${status}`).then(setData), [q, status]);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load(); const t = setInterval(load, 8000); return () => clearInterval(t); }, [load]);
   const patch = async (id, body) => { await api(`/api/admin/orders/${id}`, { method: 'PATCH', body: JSON.stringify(body) }); load(); };
   return (<>
     <div className="row" style={{ marginBottom: 14 }}><h2>Commandes {data?.total != null && <span className="muted">({data.total})</span>}</h2>
@@ -32,9 +32,67 @@ function Orders() {
         <p className="muted" style={{ margin: 0 }}>{o.lines.map((l) => `${l.qty} × ${l.name} (${l.unit} DT)`).join(' · ')} · livraison {o.ship} DT · {o.lang?.toUpperCase()}</p>
         <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
           <select value={o.status} onChange={(e) => patch(o._id, { status: e.target.value })} style={{ width: 'auto' }}>{STATUSES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select>
+          <WaButton o={o} reload={load} goWa={goWa} />
           <input defaultValue={o.adminNote} placeholder="Note interne" onBlur={(e) => e.target.value !== o.adminNote && patch(o._id, { adminNote: e.target.value })} style={{ flex: 1, minWidth: 200 }} />
         </div>
+        <WaInfo wa={o.wa} />
       </div>); })}
+  </>);
+}
+
+const WA_ERR = { 'worker-offline': 'Le service WhatsApp ne tourne pas (npm run whatsapp).', 'not-connected': 'WhatsApp n’est pas connecté : onglet WhatsApp → scanner le QR code.', 'not-new': 'Seules les commandes « Nouvelle » peuvent être confirmées.', 'already-queued': 'Message déjà en cours d’envoi.', 'not-on-whatsapp': 'Ce numéro n’a pas WhatsApp.', db: 'Base de données indisponible.' };
+
+function WaButton({ o, reload, goWa }) {
+  const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
+  if (o.status !== 'new') return null;
+  const sent = o.wa?.status === 'sent';
+  async function send() {
+    if (sent && !confirm('Un message a déjà été envoyé. Renvoyer un nouveau message ? (l’ancien lien ne marchera plus)')) return;
+    setBusy(true); setErr('');
+    const j = await api(`/api/admin/orders/${o._id}/whatsapp`, { method: 'POST' });
+    setBusy(false);
+    if (!j.ok) setErr(j.error); else reload();
+  }
+  return (<span style={{ display: 'inline-flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+    <button type="button" className="wa" disabled={busy || o.wa?.status === 'queued'} onClick={send}>{busy ? 'Envoi…' : sent ? '↻ Renvoyer WhatsApp' : '📲 Envoyer confirmation WhatsApp'}</button>
+    {err && <span className="err">{WA_ERR[err] || err} {['worker-offline', 'not-connected'].includes(err) && <button type="button" className="link" onClick={goWa}>Ouvrir l’onglet WhatsApp</button>}</span>}
+  </span>);
+}
+
+function WaInfo({ wa }) {
+  if (!wa?.status) return null;
+  const t = (d) => (d ? new Date(d).toLocaleString('fr-TN', { dateStyle: 'short', timeStyle: 'short' }) : '');
+  const label = wa.answer === 'confirm' ? `✅ Confirmée par le client (${wa.answeredBy === 'link' ? 'lien' : 'WhatsApp'}) · ${t(wa.answeredAt)}`
+    : wa.answer === 'cancel' ? `❌ Annulée par le client (${wa.answeredBy === 'link' ? 'lien' : 'WhatsApp'}) · ${t(wa.answeredAt)}`
+    : wa.status === 'queued' ? '⏳ Message WhatsApp en file d’envoi…'
+    : wa.status === 'sent' ? `✓ Message WhatsApp envoyé · ${t(wa.sentAt)} · en attente de réponse`
+    : wa.status === 'failed' ? `⚠️ Échec WhatsApp : ${WA_ERR[wa.error] || wa.error}` : '';
+  return (<div className="wainfo">{label}{wa.lastIncoming && <div>💬 Dernier message du client : « {wa.lastIncoming} »</div>}</div>);
+}
+
+function WhatsApp() {
+  const [st, setSt] = useState(null); const [busy, setBusy] = useState(false);
+  const load = useCallback(() => api('/api/admin/whatsapp').then(setSt), []);
+  useEffect(() => { load(); const t = setInterval(load, 2500); return () => clearInterval(t); }, [load]);
+  const act = async (action) => { if (action === 'logout' && !confirm('Déconnecter ce numéro WhatsApp du panneau ?')) return; setBusy(true); await api('/api/admin/whatsapp', { method: 'POST', body: JSON.stringify({ action }) }); setBusy(false); load(); };
+  if (!st) return <p>Chargement…</p>;
+  if (!st.ok) return <div className="warn">Base de données non connectée : WhatsApp a besoin de MONGODB_URI.</div>;
+  return (<>
+    <h2>WhatsApp</h2>
+    <div className="card">
+      {st.status === 'offline' && <div className="warn"><b>Le service WhatsApp n’est pas lancé.</b><br />Sur l’ordinateur ou le serveur qui reste allumé, dans le dossier <code>website</code> : <code>npm run whatsapp</code> (voir README).</div>}
+      {st.status === 'disconnected' && <><p>Aucun numéro connecté.{st.error === 'qr-expired' && ' Le QR code a expiré.'}{st.error === 'logged-out' && ' La session a été fermée depuis le téléphone.'}</p>
+        <button className="p" disabled={busy || st.command === 'connect'} onClick={() => act('connect')}>{st.command === 'connect' ? 'Préparation du QR code…' : 'Connecter WhatsApp'}</button></>}
+      {st.status === 'connecting' && <p>Connexion en cours…</p>}
+      {st.status === 'qr' && <div className="qrbox">
+        {st.qr && <img src={st.qr} alt="QR code WhatsApp" width="280" height="280" />}
+        <ol><li>Ouvrez <b>WhatsApp</b> (ou WhatsApp Business) sur le téléphone de la boutique.</li><li>Menu ⋮ / Réglages → <b>Appareils connectés</b> → <b>Connecter un appareil</b>.</li><li>Scannez ce QR code. Il se renouvelle tout seul.</li></ol>
+      </div>}
+      {st.status === 'connected' && <><div className="ok">✓ Connecté : <b>+{st.me}</b>{st.name ? ` (${st.name})` : ''}</div>
+        <p className="muted">Dans « Commandes », cliquez sur <b>📲 Envoyer confirmation WhatsApp</b>. Le client répond <b>1</b> / « Confirmer » ou <b>0</b> / « Annuler », ou touche le lien : la commande passe automatiquement en « Confirmée » ou « Annulée ».{st.queued ? ` · ${st.queued} message(s) en file.` : ''}</p>
+        <button disabled={busy} onClick={() => act('logout')}>Déconnecter WhatsApp</button></>}
+    </div>
+    <p className="muted">Conseils : utilisez un numéro dédié à la boutique, n’écrivez qu’aux clientes qui ont commandé, et évitez les envois en masse (risque de blocage du numéro par WhatsApp).</p>
   </>);
 }
 

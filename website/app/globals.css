@@ -139,6 +139,7 @@ p{margin:0 0 1em}
 .alert{display:flex;gap:12px;padding:16px 18px;border-radius:14px;font-weight:600;line-height:1.5}
 .alert svg{flex:none;width:22px;height:22px;margin-top:1px}
 .alert.lav{background:var(--lav-soft);color:#3f2d5c;border:1px solid var(--lavender)}
+.alert.ok{background:#e6efe0;color:#2f4a22;border:1px solid var(--sage)}
 .alert.blush{background:var(--blush-soft);color:#6b3445;border:1px solid var(--blush)}
 .alert.info{background:var(--sage-soft);color:#3c4632;border:1px solid var(--sage);font-weight:500}
 .buy{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:6px 0}

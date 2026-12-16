@@ -8,7 +8,11 @@ export function newRef(now = new Date()) {
 }
 export const hashIp = (ip) => crypto.createHash('sha256').update(String(ip || '') + (process.env.ADMIN_SECRET || 'luma')).digest('hex').slice(0, 16);
 export function toId(id) { try { return new ObjectId(String(id)); } catch { return null; } }
-export const publicDoc = (o) => ({ ...o, _id: String(o._id) });
+export const publicDoc = (o) => {
+  const d = { ...o, _id: String(o._id) };
+  if (d.wa) { const { tokenHash, ...wa } = d.wa; d.wa = wa; }
+  return d;
+};
 export const fmtPhone = (p) => (p || '').replace(/(\d{2})(\d{3})(\d{3})/, '$1 $2 $3');
 
 export function buildFilter(sp) {
