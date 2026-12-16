@@ -6,6 +6,9 @@ import { getSettings } from '@/lib/settings';
 import { CartProvider } from '@/components/CartProvider';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import CartDrawer from '@/components/CartDrawer';
+import WhatsAppFab from '@/components/WhatsAppFab';
+import { clientProducts, clientCfg } from '@/lib/client-data';
 
 const serif = localFont({ variable: '--f-serif', display: 'swap', src: [
   { path: '../fonts/cormorant-garamond-latin-500-normal.woff2', weight: '500' },
@@ -37,7 +40,7 @@ export async function generateMetadata({ params }) {
     icons: { icon: '/icon.svg' },
   };
 }
-export const viewport = { themeColor: '#F6EFE7', width: 'device-width', initialScale: 1 };
+export const viewport = { themeColor: '#FDE6EE', width: 'device-width', initialScale: 1 };
 
 export default async function LangLayout({ children, params }) {
   const { lang } = await params;
@@ -52,6 +55,8 @@ export default async function LangLayout({ children, params }) {
           <Header lang={lang} d={d} announcement={s.announcement?.[lang]} />
           <main id="main">{children}</main>
           <Footer lang={lang} d={d} s={s} />
+          <CartDrawer lang={lang} d={d} products={clientProducts(lang)} cfg={clientCfg(s)} />
+          <WhatsAppFab number={s.whatsapp} label={d.ux.fab} />
         </CartProvider>
       </body>
     </html>

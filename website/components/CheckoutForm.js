@@ -5,6 +5,9 @@ import Link from 'next/link';
 import { useCart } from './CartProvider';
 import { useTotals, Summary } from './CartView';
 import { Icon } from './Icon';
+import Trust from './Trust';
+import Image from 'next/image';
+import { fmtDT } from '@/lib/pricing';
 
 const normPhone = (v) => {
   let x = String(v || '').replace(/\D/g, '');
@@ -60,6 +63,8 @@ export default function CheckoutForm({ lang, d, products, cfg, governorates, del
         </select>
       ) : props.as === 'textarea' ? (
         <textarea id={`f-${k}`} value={f[k]} onChange={on(k)} maxLength={300} />
+      ) : props.prefix ? (
+        <div className="tel" dir="ltr"><span>{props.prefix}</span><input id={`f-${k}`} value={f[k]} onChange={on(k)} aria-invalid={!!errors[k]} aria-describedby={errors[k] ? `e-${k}` : undefined} {...props} prefix={undefined} /></div>
       ) : (
         <input id={`f-${k}`} value={f[k]} onChange={on(k)} aria-invalid={!!errors[k]} aria-describedby={errors[k] ? `e-${k}` : undefined} {...props} />
       )}
@@ -69,9 +74,10 @@ export default function CheckoutForm({ lang, d, products, cfg, governorates, del
   return (
     <form className="cart-grid" onSubmit={submit} noValidate>
       <div className="form">
+        <div className="mrecap">{t.lines.map((l) => <Image key={l.id} src={l.p.img} alt="" width={80} height={96} />)}<span>{t.lines.reduce((a, l) => a + l.qty, 0)} {d.ux.items}</span><b>{t.priced && t.total !== null ? fmtDT(t.total, lang) : ''}</b></div>
         <h2 style={{ fontSize: '1.6rem' }}>{d.checkout.you}</h2>
         {field('name', d.checkout.name, { autoComplete: 'name', maxLength: 80, required: true })}
-        {field('phone', d.checkout.phone, { type: 'tel', inputMode: 'tel', autoComplete: 'tel', placeholder: '2X XXX XXX', dir: 'ltr', maxLength: 20, required: true })}
+        {field('phone', d.checkout.phone, { type: 'tel', inputMode: 'tel', autoComplete: 'tel', placeholder: '2X XXX XXX', dir: 'ltr', maxLength: 20, required: true, prefix: '+216' })}
         <div className="row2">
           {field('governorate', d.checkout.governorate, { as: 'select' })}
           {field('city', d.checkout.city, { autoComplete: 'address-level2', maxLength: 80, required: true })}
@@ -80,18 +86,20 @@ export default function CheckoutForm({ lang, d, products, cfg, governorates, del
         {field('note', d.checkout.note, { as: 'textarea' })}
         <div className="hp" aria-hidden="true"><label>Website<input tabIndex={-1} autoComplete="off" value={f.website} onChange={on('website')} /></label></div>
         <h2 style={{ fontSize: '1.6rem', marginTop: 10 }}>{d.checkout.payment}</h2>
-        <div className="radio"><Icon name="cash" /><span>{d.checkout.cod}</span></div>
+        <div className="radio"><Icon name="cash" /><span>{d.checkout.cod}</span><span className="chip" style={{ marginInlineStart: 'auto', background: 'var(--blush-soft)', color: 'var(--berry)' }}>✓</span></div>
         {deliveryText && <p className="note"><Icon name="truck" />{deliveryText}</p>}
         <p className="note"><Icon name="info" />{d.checkout.privacy}</p>
       </div>
-      <aside className="box">
-        <h2 style={{ fontSize: '1.6rem' }}>{d.checkout.summary}</h2>
-        <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 14px' }}>
-          {t.lines.map((l) => <li key={l.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '6px 0' }}><span>{l.qty} × {l.p.name}</span></li>)}
+      <aside className="box co-sum">
+        <div className="row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}><h2 style={{ fontSize: '1.6rem' }}>{d.checkout.summary}</h2><Link href={`/${lang}/cart`} className="link small">{d.ux.viewCart}</Link></div>
+        <ul className="osum">
+          {t.lines.map((l) => <li key={l.id}><Image src={l.p.img} alt="" width={112} height={132} style={{ background: l.p.accent === 'lavender' ? 'var(--lav-soft)' : undefined }} /><div><b>{l.p.name}</b><small>{d.common.qty} : {l.qty}</small></div><span className="price" style={{ fontSize: '1rem' }}>{cfg.prices[l.id] ? fmtDT(cfg.prices[l.id] * l.qty, lang) : ''}</span></li>)}
         </ul>
         <Summary lang={lang} d={d} t={t} />
         {fail && <p className="msg err" role="alert" style={{ marginTop: 14 }}>{fail}</p>}
         <button className="btn" style={{ width: '100%', marginTop: 18 }} disabled={busy || !t.priced || t.total === null}>{busy ? d.checkout.sending : d.checkout.confirm}</button>
+        <p className="note" style={{ justifyContent: 'center', marginTop: 12 }}><Icon name="cash" />{d.ux.secure}</p>
+        <div style={{ marginTop: 12 }}><Trust d={d} compact /></div>
       </aside>
     </form>
   );

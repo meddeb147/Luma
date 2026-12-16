@@ -8,7 +8,7 @@ export default function Login() {
     const r = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) });
     if (r.ok) location.href = '/admin'; else setErr(r.status === 500 ? 'ADMIN_PASSWORD non configuré (voir .env.example).' : 'Mot de passe incorrect.');
   }
-  return <main style={{ maxWidth: 380, marginTop: 80 }}><form className="card" onSubmit={go} style={{ display: 'grid', gap: 12 }}>
+  return <main className="login"><form className="card" onSubmit={go} style={{ display: "grid", gap: 14 }}>
     <h2>LUMA · Admin</h2><label>Mot de passe<input type="password" value={pw} onChange={(e) => setPw(e.target.value)} autoFocus /></label>
     {err && <p style={{ color: '#a3324d', margin: 0 }}>{err}</p>}<button className="p">Entrer</button></form></main>;
 }

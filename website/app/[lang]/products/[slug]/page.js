@@ -4,6 +4,8 @@ import { t } from '@/lib/i18n';
 import { PRODUCTS, productBySlug } from '@/lib/catalog';
 import { getSettings, canCheckout } from '@/lib/settings';
 import { fmtDT } from '@/lib/pricing';
+import Trust from '@/components/Trust';
+import StickyBuy from '@/components/StickyBuy';
 import Gallery from '@/components/Gallery';
 import AddToCart from '@/components/AddToCart';
 import ProductCard from '@/components/ProductCard';
@@ -50,6 +52,7 @@ export default async function ProductPage({ params }) {
             <div style={{ marginTop: 6 }}><span className="small muted">{P.net} : </span>{fact(p.facts.net)}</div></div>
           {s.available[p.id] === false ? <p className="price soon">{d.common.unavailable}</p> : <AddToCart id={p.id} lang={lang} d={d} enabled={!!price} max={s.maxQty} />}
           {price && !canCheckout(s) ? <p className="note"><Icon name="info" />{d.checkout.closed}</p> : null}
+          <Trust d={d} cod={!!s.cod} />
 
           <div className="facts">
             <details open><summary>{P.useArea}</summary><div className="in">
@@ -79,6 +82,7 @@ export default async function ProductPage({ params }) {
           </div>
         </div>
       </div>
+      {price && s.available[p.id] !== false ? <StickyBuy id={p.id} name={p.name[lang]} price={fmtDT(price, lang)} d={d} max={s.maxQty} /> : null}
       <section className="section band"><div className="wrap">
         <h2>{P.other}</h2>
         <div style={{ maxWidth: 520 }}><ProductCard p={other} lang={lang} d={d} price={s.prices[other.id]} /></div>

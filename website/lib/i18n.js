@@ -112,6 +112,12 @@ const fr = {
     title: 'Politiques',
     shipping: 'Livraison', returns: 'Retours & remboursements', privacy: 'Confidentialité', terms: 'Conditions de vente',
   },
+  ux: {
+    added: 'Ajouté à votre panier', viewCart: 'Voir le panier', keep: 'Continuer mes achats', buyNow: 'Commander maintenant', order: 'Commander',
+    trust: [['cash', 'Paiement à la livraison', 'Vous payez en espèces, à la réception.'], ['chat', 'Confirmation par WhatsApp', 'Nous vous écrivons pour confirmer avant l’envoi.'], ['tube', 'Tube push-up en carton', 'Capuchon amovible, fond poussoir.']],
+    steps: ['Panier', 'Coordonnées', 'Confirmation'], freeLeft: 'Plus que {x} pour la livraison offerte', freeOk: 'Livraison offerte ✓',
+    fab: 'Une question ? Écrivez-nous sur WhatsApp', secure: 'Aucun paiement en ligne : vous payez seulement à la réception.', items: 'article(s)',
+  },
   cart: {
     title: 'Votre panier', empty: 'Votre panier est vide.', remove: 'Retirer', subtotal: 'Sous-total', delivery: 'Livraison',
     deliveryTbd: 'Frais de livraison à confirmer', free: 'Offerte', total: 'Total', checkout: 'Commander', continue: 'Continuer mes achats',
@@ -238,6 +244,12 @@ const ar = {
     channels: 'قنواتنا', noChannels: 'ستُنشر أرقام الهاتف وواتساب والبريد الإلكتروني قريبًا جدًّا.', hours: 'أوقات العمل',
   },
   policies: { title: 'السياسات', shipping: 'التوصيل', returns: 'الإرجاع والاسترداد', privacy: 'الخصوصية', terms: 'شروط البيع' },
+  ux: {
+    added: 'تمّت الإضافة إلى سلّتكِ', viewCart: 'عرض السلّة', keep: 'مواصلة التسوّق', buyNow: 'اطلبي الآن', order: 'اطلبي',
+    trust: [['cash', 'الدفع عند الاستلام', 'تدفعين نقدًا عند استلام طلبكِ.'], ['chat', 'تأكيد عبر واتساب', 'نراسلكِ لتأكيد الطلب قبل الإرسال.'], ['tube', 'أنبوب دفع من الكرتون', 'غطاء قابل للنزع وقاعدة دافعة.']],
+    steps: ['السلّة', 'معلوماتكِ', 'التأكيد'], freeLeft: 'بقي {x} للتوصيل المجاني', freeOk: 'التوصيل مجاني ✓',
+    fab: 'سؤال؟ راسلينا على واتساب', secure: 'لا دفع عبر الإنترنت: تدفعين فقط عند الاستلام.', items: 'منتج',
+  },
   cart: {
     title: 'سلّتكِ', empty: 'سلّتكِ فارغة.', remove: 'حذف', subtotal: 'المجموع الفرعي', delivery: 'التوصيل',
     deliveryTbd: 'مصاريف التوصيل في انتظار التأكيد', free: 'مجاني', total: 'المجموع', checkout: 'اطلبي الآن', continue: 'مواصلة التسوّق',
